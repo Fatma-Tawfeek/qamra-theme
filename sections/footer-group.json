@@ -163,7 +163,8 @@
         "background_color": "{{ settings.color_palette.color2 }}",
         "padding-block-start": 56,
         "padding-block-end": 40
-      }
+      },
+      "disabled": true
     },
     "footer_utilities_jLGE8U": {
       "type": "footer-utilities",
@@ -199,10 +200,37 @@
         "background_color": "{{ settings.color_palette.color2 }}",
         "padding-block-start": 20,
         "padding-block-end": 48
+      },
+      "disabled": true
+    },
+    "qamra_footer": {
+      "type": "qamra-footer",
+      "settings": {
+        "show_newsletter": true,
+        "news_image": "shopify://shop_images/newsletter-moon.jpg",
+        "news_heading": "رسالة واحدة مع كل بدر",
+        "news_text": "جديد عطورنا وعروضنا، مرة في الشهر حين يكتمل القمر.",
+        "news_placeholder": "بريدك الإلكتروني",
+        "news_button": "اشترك",
+        "news_success": "شكرًا لك! ستصلك رسالتنا مع البدر القادم.",
+        "about": "عطور عربية لليالي المُقمرة. عود وورد ومسك وعنبر.",
+        "menu_1": "footer-shop",
+        "menu_1_heading": "تسوّق",
+        "menu_2": "footer-help",
+        "menu_2_heading": "المساعدة",
+        "contact_heading": "تواصل معنا",
+        "whatsapp": "",
+        "email": "",
+        "hours": "<p>يوميًا من 10 صباحًا<br>إلى 7 مساءً</p>",
+        "show_payment": true,
+        "copyright": "قمرا. متجر تجريبي (Concept store).",
+        "background_color": "#3C0D15",
+        "accent_color": "#E3BD86"
       }
     }
   },
   "order": [
+    "qamra_footer",
     "footer_m9NzUG",
     "footer_utilities_jLGE8U"
   ]

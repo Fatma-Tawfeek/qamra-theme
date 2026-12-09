@@ -1,0 +1,188 @@
+{%- liquid
+  assign s = section.settings
+  assign col_menus = 'menu_1,menu_2' | split: ','
+-%}
+<footer class="q-foot" style="--q-foot-bg: {{ s.background_color }}; --q-foot-accent: {{ s.accent_color }};">
+  <div class="q-foot__inner">
+    {%- if s.show_newsletter -%}
+      <div class="q-foot__news">
+        <div class="q-foot__news-text">
+          {%- if s.news_image != blank -%}
+            {{ s.news_image | image_url: width: 200 | image_tag: class: 'q-foot__moon', loading: 'lazy', width: 80, height: 80, alt: '' }}
+          {%- endif -%}
+          <div>
+            {%- if s.news_heading != blank -%}<h2 class="q-foot__news-title">{{ s.news_heading }}</h2>{%- endif -%}
+            {%- if s.news_text != blank -%}<p class="q-foot__news-sub">{{ s.news_text }}</p>{%- endif -%}
+          </div>
+        </div>
+        {%- form 'customer', id: 'q-foot-news', class: 'q-foot__form' -%}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          {%- if form.posted_successfully? -%}
+            <p class="q-foot__ok" role="status">{{ s.news_success }}</p>
+          {%- else -%}
+            <label for="q-foot-email" class="visually-hidden">{{ s.news_placeholder }}</label>
+            <input id="q-foot-email" class="q-foot__input" type="email" name="contact[email]" placeholder="{{ s.news_placeholder | escape }}" autocomplete="email" required>
+            <button type="submit" class="q-foot__submit">{{ s.news_button }}</button>
+            {%- if form.errors -%}<p class="q-foot__err" role="alert">{{ form.errors | default_errors }}</p>{%- endif -%}
+          {%- endif -%}
+        {%- endform -%}
+      </div>
+    {%- endif -%}
+
+    <div class="q-foot__grid">
+      <div class="q-foot__about">
+        <a href="{{ routes.root_url }}" class="q-foot__logo" aria-label="{{ shop.name | escape }}">
+          {%- if settings.logo -%}
+            {{ settings.logo | image_url: width: 300 | image_tag: width: 110, alt: shop.name }}
+          {%- else -%}
+            {{ shop.name }}
+          {%- endif -%}
+        </a>
+        {%- if s.about != blank -%}<p class="q-foot__about-text">{{ s.about }}</p>{%- endif -%}
+        <div class="q-foot__social">
+          {%- if s.instagram != blank -%}<a class="q-foot__link" href="{{ s.instagram }}" target="_blank" rel="noopener">إنستقرام</a>{%- endif -%}
+          {%- if s.tiktok != blank -%}<a class="q-foot__link" href="{{ s.tiktok }}" target="_blank" rel="noopener">تيك توك</a>{%- endif -%}
+          {%- if s.snapchat != blank -%}<a class="q-foot__link" href="{{ s.snapchat }}" target="_blank" rel="noopener">سناب شات</a>{%- endif -%}
+        </div>
+      </div>
+
+      {%- for key in col_menus -%}
+        {%- liquid
+          assign menu = s[key]
+          assign head_key = key | append: '_heading'
+        -%}
+        {%- if menu != blank and menu.links.size > 0 -%}
+          <nav class="q-foot__col" aria-label="{{ s[head_key] | default: menu.title | escape }}">
+            <h3 class="q-foot__head">{{ s[head_key] | default: menu.title }}</h3>
+            {%- for link in menu.links -%}
+              <a class="q-foot__link" href="{{ link.url }}">{{ link.title }}</a>
+            {%- endfor -%}
+          </nav>
+        {%- endif -%}
+      {%- endfor -%}
+
+      <div class="q-foot__col">
+        {%- if s.contact_heading != blank -%}<h3 class="q-foot__head">{{ s.contact_heading }}</h3>{%- endif -%}
+        {%- if s.whatsapp != blank -%}
+          <a class="q-foot__link" href="{{ s.whatsapp }}" target="_blank" rel="noopener">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.300-4A8 8 0 1 1 8.500 19Z"/></svg>واتساب
+          </a>
+        {%- endif -%}
+        {%- if s.email != blank -%}
+          <a class="q-foot__link" href="mailto:{{ s.email }}">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v12H3Zm0 1 9 6 9-6"/></svg>البريد الإلكتروني
+          </a>
+        {%- endif -%}
+        {%- if s.hours != blank -%}<div class="q-foot__hours">{{ s.hours }}</div>{%- endif -%}
+      </div>
+    </div>
+
+    <div class="q-foot__bottom">
+      {%- if s.show_payment and shop.enabled_payment_types.size > 0 -%}
+        <ul class="q-foot__pay" aria-label="{{ 'accessibility.payment_methods' | t | default: 'وسائل الدفع' }}">
+          {%- for type in shop.enabled_payment_types -%}
+            <li>{{ type | payment_type_svg_tag: class: 'q-foot__pay-icon' }}</li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+      {%- if s.copyright != blank -%}<p class="q-foot__copy">© {{ 'now' | date: '%Y' }} {{ s.copyright }}</p>{%- endif -%}
+    </div>
+  </div>
+</footer>
+
+<style>
+  .q-foot { background: var(--q-foot-bg); color: #f1dfd0; overflow: hidden; }
+  .q-foot__inner { max-width: 1280px; margin: 0 auto; padding: 72px 32px 0; box-sizing: border-box; }
+  .q-foot__news { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 48px; }
+  .q-foot__news-text { flex: 1 1 460px; min-width: 0; display: flex; align-items: center; gap: 26px; }
+  .q-foot__moon { flex: none; display: block; width: 80px; height: 80px; object-fit: cover; border-radius: 50%; box-shadow: 0 0 40px rgb(227 150 80 / .45); }
+  .q-foot__news-title { margin: 0; font-family: var(--font-heading--family); font-weight: 600; font-size: 32px; line-height: 1.5; color: #fff9f4; }
+  .q-foot__news-sub { margin: 4px 0 0; font-size: 17px; line-height: 1.8; }
+  .q-foot__form { flex: 1 1 400px; max-width: 500px; min-width: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .q-foot input.q-foot__input {
+    flex: 1; min-width: 0; box-sizing: border-box; min-height: 54px; padding: 0 18px;
+    border: 1px solid #b9998a; border-radius: 3px; background: #2a080e; color: #fff9f4; font: 400 16px var(--font-body--family);
+  }
+  .q-foot input.q-foot__input::placeholder { color: #d3b8a8; opacity: 1; }
+  .q-foot input.q-foot__input:focus-visible { outline: 2px solid var(--q-foot-accent); outline-offset: 2px; }
+  .q-foot__submit {
+    min-height: 54px; padding: 0 30px; border: 0; border-radius: 3px; background: var(--q-foot-accent); color: #3c0d15;
+    font: 600 16px var(--font-body--family); cursor: pointer; transition: background-color .2s;
+  }
+  .q-foot__submit:hover { background: #f3d6a6; }
+  .q-foot__submit:focus-visible { outline: 2px solid #fff9f4; outline-offset: 3px; }
+  .q-foot__ok, .q-foot__err { flex-basis: 100%; margin: 0; font-size: 15px; }
+  .q-foot__ok { color: var(--q-foot-accent); }
+  .q-foot__err { color: #ffb4a8; }
+  .q-foot__grid {
+    margin-top: 60px; padding-top: 60px; border-top: 1px solid #7c4a40;
+    display: grid; grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr)); gap: 32px;
+  }
+  .q-foot__logo { display: inline-block; }
+  .q-foot__logo img { display: block; width: 110px; height: auto; }
+  .q-foot__about-text { margin: 18px 0 10px; max-width: 290px; font-size: 16px; line-height: 1.9; }
+  .q-foot__social { display: flex; flex-wrap: wrap; gap: 0 22px; }
+  .q-foot__head { margin: 0 0 8px; font-family: var(--font-heading--family); font-weight: 600; font-size: 18px; line-height: 1.6; color: var(--q-foot-accent); }
+  .q-foot__link { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 16px; color: #f1dfd0; text-decoration: none; transition: color .2s; }
+  .q-foot__social .q-foot__link { display: inline-flex; min-height: 44px; }
+  .q-foot__link:hover { color: var(--q-foot-accent); }
+  .q-foot__link:focus-visible { outline: 2px solid var(--q-foot-accent); outline-offset: 2px; }
+  .q-foot__hours, .q-foot__hours p { margin: 8px 0 0; font-size: 15px; line-height: 1.7; color: #e0c5b6; }
+  .q-foot__bottom { margin-top: 56px; padding: 26px 0 36px; border-top: 1px solid #7c4a40; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; }
+  .q-foot__pay { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .q-foot__pay-icon { display: block; height: 26px; width: auto; }
+  .q-foot__copy { margin: 0; font-size: 14px; line-height: 1.7; color: #e0c5b6; }
+  @media (max-width: 900px) {
+    .q-foot__inner { padding: 48px 20px 0; }
+    .q-foot__news { gap: 22px; }
+    .q-foot__news-text { flex-basis: 280px; align-items: flex-start; gap: 16px; }
+    .q-foot__moon { width: 56px; height: 56px; box-shadow: 0 0 28px rgb(227 150 80 / .45); }
+    .q-foot__news-title { font-size: 23px; }
+    .q-foot__news-sub { font-size: 15px; }
+    .q-foot__form { flex-basis: 280px; max-width: none; }
+    .q-foot__submit { padding: 0 20px; }
+    .q-foot__grid { margin-top: 40px; padding-top: 40px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 20px; }
+    .q-foot__about { grid-column: 1 / -1; }
+    .q-foot__link { min-height: 44px; }
+    .q-foot__bottom { margin-top: 40px; padding-bottom: 96px; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Qamra footer",
+  "tag": "div",
+  "enabled_on": { "groups": ["footer"] },
+  "settings": [
+    { "type": "header", "content": "Newsletter" },
+    { "type": "checkbox", "id": "show_newsletter", "label": "Show newsletter", "default": true },
+    { "type": "image_picker", "id": "news_image", "label": "Moon image" },
+    { "type": "text", "id": "news_heading", "label": "Heading", "default": "رسالة واحدة مع كل بدر" },
+    { "type": "text", "id": "news_text", "label": "Text", "default": "جديد عطورنا وعروضنا، مرة في الشهر حين يكتمل القمر." },
+    { "type": "text", "id": "news_placeholder", "label": "Email placeholder", "default": "بريدك الإلكتروني" },
+    { "type": "text", "id": "news_button", "label": "Button", "default": "اشترك" },
+    { "type": "text", "id": "news_success", "label": "Success message", "default": "شكرًا لك! ستصلك رسالتنا مع البدر القادم." },
+    { "type": "header", "content": "About" },
+    { "type": "textarea", "id": "about", "label": "About text", "default": "عطور عربية لليالي المُقمرة. عود وورد ومسك وعنبر." },
+    { "type": "url", "id": "instagram", "label": "Instagram link" },
+    { "type": "url", "id": "tiktok", "label": "TikTok link" },
+    { "type": "url", "id": "snapchat", "label": "Snapchat link" },
+    { "type": "header", "content": "Menus" },
+    { "type": "link_list", "id": "menu_1", "label": "First menu" },
+    { "type": "text", "id": "menu_1_heading", "label": "First menu heading", "default": "تسوّق" },
+    { "type": "link_list", "id": "menu_2", "label": "Second menu" },
+    { "type": "text", "id": "menu_2_heading", "label": "Second menu heading", "default": "المساعدة" },
+    { "type": "header", "content": "Contact" },
+    { "type": "text", "id": "contact_heading", "label": "Heading", "default": "تواصل معنا" },
+    { "type": "url", "id": "whatsapp", "label": "WhatsApp link" },
+    { "type": "text", "id": "email", "label": "Email" },
+    { "type": "richtext", "id": "hours", "label": "Working hours", "default": "<p>يوميًا من 10 صباحًا إلى 7 مساءً</p>" },
+    { "type": "header", "content": "Bottom" },
+    { "type": "checkbox", "id": "show_payment", "label": "Show payment icons", "default": true },
+    { "type": "text", "id": "copyright", "label": "Copyright text", "default": "قمرا. متجر تجريبي (Concept store)." },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#3C0D15" },
+    { "type": "color", "id": "accent_color", "label": "Accent color", "default": "#E3BD86" }
+  ],
+  "presets": [{ "name": "Qamra footer" }]
+}
+{% endschema %}

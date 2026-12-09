@@ -251,10 +251,64 @@
         "button2_label": "أو شاهد الأكثر مبيعًا",
         "button2_link": "shopify://collections/all"
       }
+    },
+    "qamra_scents": {
+      "type": "qamra-scent-tiles",
+      "blocks": {
+        "s1": {
+          "type": "tile",
+          "settings": {
+            "collection": "oud",
+            "image": "shopify://shop_images/scent-oud.jpg",
+            "title": "عود",
+            "subtitle": "دافئ وعميق"
+          }
+        },
+        "s2": {
+          "type": "tile",
+          "settings": {
+            "collection": "rose",
+            "image": "shopify://shop_images/scent-rose.jpg",
+            "title": "ورد",
+            "subtitle": "ناعم ورومانسي"
+          }
+        },
+        "s3": {
+          "type": "tile",
+          "settings": {
+            "collection": "musk",
+            "image": "shopify://shop_images/scent-musk.jpg",
+            "title": "مسك",
+            "subtitle": "نظيف وهادئ"
+          }
+        },
+        "s4": {
+          "type": "tile",
+          "settings": {
+            "collection": "amber",
+            "image": "shopify://shop_images/scent-amber.jpg",
+            "title": "عنبر",
+            "subtitle": "حلو ودافئ"
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3",
+        "s4"
+      ],
+      "settings": {
+        "heading": "اختر عطرك من رائحته",
+        "text": "لا تعرف من أين تبدأ؟ ابدأ بالرائحة التي تحبها.",
+        "background_color": "#F7F0EA",
+        "heading_color": "#6E1420"
+      }
     }
   },
   "order": [
     "qamra_hero",
+    "qamra_scents",
     "product_list_fa6P9H"
   ]
 }

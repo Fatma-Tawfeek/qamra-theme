@@ -1,0 +1,116 @@
+<section
+  class="q-scents"
+  style="--q-sc-bg: {{ section.settings.background_color }}; --q-sc-head: {{ section.settings.heading_color }};"
+>
+  <div class="q-scents__inner">
+    <div class="q-scents__head">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="q-scents__title">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+      {%- if section.settings.text != blank -%}
+        <p class="q-scents__text">{{ section.settings.text }}</p>
+      {%- endif -%}
+    </div>
+    <div class="q-scents__grid">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign col = block.settings.collection
+          assign tile_img = block.settings.image | default: col.featured_image
+          assign tile_title = block.settings.title | default: col.title
+          assign tile_url = col.url | default: routes.all_products_collection_url
+        -%}
+        <a class="q-scents__tile q-arch" href="{{ tile_url }}" {{ block.shopify_attributes }}>
+          {%- if tile_img != blank -%}
+            {{ tile_img | image_url: width: 800 | image_tag: class: 'q-scents__img', loading: 'lazy', sizes: '(min-width: 900px) 25vw, 50vw', widths: '400, 600, 800', alt: '' }}
+          {%- else -%}
+            {{ 'collection-1' | placeholder_svg_tag: 'q-scents__img q-scents__img--ph' }}
+          {%- endif -%}
+          <span class="q-scents__fade" aria-hidden="true"></span>
+          <span class="q-scents__label">
+            <span class="q-scents__name">{{ tile_title }}</span>
+            {%- if block.settings.subtitle != blank -%}
+              <span class="q-scents__sub">{{ block.settings.subtitle }}</span>
+            {%- endif -%}
+          </span>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  .q-arch {
+    clip-path: polygon(0 100%,0% 36%,0.24% 33.41%,0.96% 30.98%,2.11% 28.68%,3.66% 26.5%,5.59% 24.43%,7.85% 22.44%,10.43% 20.53%,13.28% 18.68%,16.38% 16.88%,19.68% 15.09%,23.18% 13.33%,26.81% 11.56%,30.57% 9.77%,34.41% 7.94%,38.31% 6.07%,42.23% 4.13%,46.13% 2.11%,50% 0%,53.87% 2.11%,57.77% 4.13%,61.69% 6.07%,65.59% 7.94%,69.43% 9.77%,73.19% 11.56%,76.82% 13.33%,80.32% 15.09%,83.62% 16.88%,86.72% 18.68%,89.57% 20.53%,92.15% 22.44%,94.41% 24.43%,96.34% 26.5%,97.89% 28.68%,99.04% 30.98%,99.76% 33.41%,100% 36%,100% 100%);
+  }
+  .q-scents { background: var(--q-sc-bg); }
+  .q-scents__inner { max-width: 1280px; margin: 0 auto; padding: 96px 32px; box-sizing: border-box; }
+  .q-scents__head { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 40px; }
+  .q-scents__title { margin: 0; font-family: var(--font-heading--family); font-weight: 600; font-size: 36px; line-height: 1.5; color: var(--q-sc-head); }
+  .q-scents__text { margin: 8px 0 0; max-width: 520px; font-size: 17px; line-height: 1.85; color: #5a443d; }
+  .q-scents__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  .q-scents__tile {
+    position: relative;
+    display: flex;
+    aspect-ratio: 10 / 13;
+    align-items: flex-end;
+    justify-content: center;
+    background-color: #2a080e;
+    color: #fff9f4;
+    text-decoration: none;
+    overflow: hidden;
+  }
+  .q-scents__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+  .q-scents__img--ph { fill: rgb(255 255 255 / 0.1); }
+  .q-scents__tile:hover .q-scents__img { transform: scale(1.05); }
+  .q-scents__tile:focus-visible { outline: none; }
+  .q-scents__tile:focus-visible .q-scents__label { outline: 2px solid #e3bd86; outline-offset: 4px; }
+  .q-scents__fade { position: absolute; inset: 52% 0 0; background: linear-gradient(rgb(30 5 9 / 0), rgb(30 5 9 / 0.9) 72%); }
+  .q-scents__label { position: relative; padding-bottom: 28px; text-align: center; }
+  .q-scents__name { display: block; font-family: var(--font-heading--family); font-weight: 600; font-size: 28px; line-height: 1.5; }
+  .q-scents__sub { display: block; font-size: 15px; color: #f1dfd0; }
+  @media (prefers-reduced-motion: reduce) { .q-scents__img { transition: none; } }
+  @media (max-width: 900px) {
+    .q-scents__inner { padding: 56px 20px; }
+    .q-scents__head { margin-bottom: 24px; }
+    .q-scents__title { font-size: 25px; }
+    .q-scents__text { font-size: 15px; }
+    .q-scents__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .q-scents__label { padding-bottom: 16px; }
+    .q-scents__name { font-size: 22px; }
+    .q-scents__sub { font-size: 14px; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Qamra scent tiles",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "اختر عطرك من رائحته" },
+    { "type": "text", "id": "text", "label": "Text", "default": "لا تعرف من أين تبدأ؟ ابدأ بالرائحة التي تحبها." },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#F7F0EA" },
+    { "type": "color", "id": "heading_color", "label": "Heading color", "default": "#6E1420" }
+  ],
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Scent",
+      "limit": 8,
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "image_picker", "id": "image", "label": "Image", "info": "Uses the collection image if empty" },
+        { "type": "text", "id": "title", "label": "Title", "info": "Uses the collection title if empty" },
+        { "type": "text", "id": "subtitle", "label": "Subtitle" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Qamra scent tiles", "blocks": [
+      { "type": "tile", "settings": { "title": "عود", "subtitle": "دافئ وعميق" } },
+      { "type": "tile", "settings": { "title": "ورد", "subtitle": "ناعم ورومانسي" } },
+      { "type": "tile", "settings": { "title": "مسك", "subtitle": "نظيف وهادئ" } },
+      { "type": "tile", "settings": { "title": "عنبر", "subtitle": "حلو ودافئ" } }
+    ] }
+  ]
+}
+{% endschema %}

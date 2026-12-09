@@ -38,7 +38,8 @@
         "divider_color": "{{ settings.color_palette.color2 }}",
         "padding-block-start": 10,
         "padding-block-end": 10
-      }
+      },
+      "disabled": true
     },
     "header_section": {
       "type": "header",
@@ -94,15 +95,57 @@
         "divider_width": 0,
         "divider_size": "page-width",
         "border_width": 0,
-        "background_color_top": "{{ settings.color_palette.color2 }}",
+        "background_color_top": "#2A080E",
         "enable_transparent_header_home": false,
         "enable_transparent_header_product": false,
         "enable_transparent_header_collection": false,
         "text_color_top": "{{ settings.color_palette.background }}"
       }
+    },
+    "qamra_marquee": {
+      "type": "qamra-marquee",
+      "blocks": {
+        "i0": {
+          "type": "item",
+          "settings": {
+            "text": "عطور أصلية 100%"
+          }
+        },
+        "i1": {
+          "type": "item",
+          "settings": {
+            "text": "توصيل مجاني للطلبات فوق 300 ريال"
+          }
+        },
+        "i2": {
+          "type": "item",
+          "settings": {
+            "text": "الدفع عند الاستلام في كل مناطق المملكة"
+          }
+        },
+        "i3": {
+          "type": "item",
+          "settings": {
+            "text": "تغليف هدية مع رسالتك"
+          }
+        }
+      },
+      "block_order": [
+        "i0",
+        "i1",
+        "i2",
+        "i3"
+      ],
+      "settings": {
+        "background_color": "#1E0509",
+        "text_color": "#E3BD86",
+        "icon_color": "#D9B27C",
+        "speed": 50
+      }
     }
   },
   "order": [
+    "qamra_marquee",
     "header_announcements_9jGBFp",
     "header_section"
   ]

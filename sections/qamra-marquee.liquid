@@ -1,0 +1,85 @@
+{%- capture items -%}
+  {%- for block in section.blocks -%}
+    <span class="q-marquee__item" {{ block.shopify_attributes }}>
+      {{- block.settings.text -}}
+      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24"><path fill="currentColor" d="M20 15.5A9.5 9.5 0 1 1 10.5 3 7.6 7.6 0 0 0 20 15.5Z"/></svg>
+    </span>
+  {%- endfor -%}
+{%- endcapture -%}
+{%- capture items_hidden -%}
+  {%- for block in section.blocks -%}
+    <span class="q-marquee__item" aria-hidden="true">
+      {{- block.settings.text -}}
+      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24"><path fill="currentColor" d="M20 15.5A9.5 9.5 0 1 1 10.5 3 7.6 7.6 0 0 0 20 15.5Z"/></svg>
+    </span>
+  {%- endfor -%}
+{%- endcapture -%}
+<div
+  class="q-marquee"
+  style="--q-mq-bg: {{ section.settings.background_color }}; --q-mq-fg: {{ section.settings.text_color }}; --q-mq-icon: {{ section.settings.icon_color }}; --q-mq-speed: {{ section.settings.speed }}s;"
+>
+  <div class="q-marquee__track">
+    <div class="q-marquee__half">{{ items }}{{ items_hidden }}{{ items_hidden }}</div>
+    <div class="q-marquee__half" aria-hidden="true">{{ items_hidden }}{{ items_hidden }}{{ items_hidden }}</div>
+  </div>
+</div>
+
+<style>
+  .q-marquee {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    background: var(--q-mq-bg);
+    color: var(--q-mq-fg);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .q-marquee__track {
+    display: flex;
+    flex: none;
+    width: max-content;
+    animation: q-marquee var(--q-mq-speed) linear infinite;
+  }
+  [dir='ltr'] .q-marquee__track { animation-name: q-marquee-ltr; }
+  .q-marquee:hover .q-marquee__track { animation-play-state: paused; }
+  .q-marquee__half { display: flex; flex: none; }
+  .q-marquee__item {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding-inline-end: 28px;
+    white-space: nowrap;
+  }
+  .q-marquee__item svg { flex: none; color: var(--q-mq-icon); }
+  @keyframes q-marquee { from { transform: translateX(0); } to { transform: translateX(50%); } }
+  @keyframes q-marquee-ltr { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .q-marquee__track { animation: none; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Qamra moving strip",
+  "tag": "div",
+  "enabled_on": { "groups": ["header"] },
+  "settings": [
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#1E0509" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#E3BD86" },
+    { "type": "color", "id": "icon_color", "label": "Moon icon", "default": "#D9B27C" },
+    { "type": "range", "id": "speed", "label": "Loop duration", "min": 20, "max": 120, "step": 5, "unit": "s", "default": 50 }
+  ],
+  "blocks": [
+    { "type": "item", "name": "Item", "settings": [ { "type": "text", "id": "text", "label": "Text", "default": "توصيل مجاني للطلبات فوق 300 ريال" } ] }
+  ],
+  "presets": [
+    { "name": "Qamra moving strip", "blocks": [
+      { "type": "item", "settings": { "text": "عطور أصلية 100%" } },
+      { "type": "item", "settings": { "text": "توصيل مجاني للطلبات فوق 300 ريال" } },
+      { "type": "item", "settings": { "text": "الدفع عند الاستلام في كل مناطق المملكة" } },
+      { "type": "item", "settings": { "text": "تغليف هدية مع رسالتك" } }
+    ] }
+  ]
+}
+{% endschema %}

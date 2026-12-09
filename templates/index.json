@@ -304,11 +304,30 @@
         "background_color": "#F7F0EA",
         "heading_color": "#6E1420"
       }
+    },
+    "qamra_best": {
+      "type": "qamra-bestsellers",
+      "settings": {
+        "heading": "الأكثر مبيعًا هذا الشهر",
+        "text": "عطور تبدأ مع المساء، وتبقى معك إلى آخره.",
+        "products": [
+          "laylat-oud",
+          "badr",
+          "samar",
+          "warda"
+        ],
+        "button_label": "أضف للسلة",
+        "link_label": "كل العطور",
+        "link": "shopify://collections/all",
+        "background_color": "#180306",
+        "accent_color": "#E3BD86"
+      }
     }
   },
   "order": [
     "qamra_hero",
     "qamra_scents",
+    "qamra_best",
     "product_list_fa6P9H"
   ]
 }

@@ -322,12 +322,55 @@
         "background_color": "#180306",
         "accent_color": "#E3BD86"
       }
+    },
+    "qamra_gift": {
+      "type": "qamra-gift",
+      "blocks": {
+        "g1": {
+          "type": "step",
+          "settings": {
+            "title": "اختر ثلاثة عطور",
+            "text": "من المجموعة كاملة، بحجم 50 مل"
+          }
+        },
+        "g2": {
+          "type": "step",
+          "settings": {
+            "title": "اكتب رسالتك",
+            "text": "نطبعها على بطاقة بخط اليد"
+          }
+        },
+        "g3": {
+          "type": "step",
+          "settings": {
+            "title": "نغلّفها ونوصلها",
+            "text": "إلى باب من تحب، من غير فاتورة"
+          }
+        }
+      },
+      "block_order": [
+        "g1",
+        "g2",
+        "g3"
+      ],
+      "settings": {
+        "image": "shopify://shop_images/gift-box.jpg",
+        "eyebrow": "هدية بكلماتك",
+        "heading": "اصنع بوكس الهدية بنفسك",
+        "text": "ثلاثة عطور في علبة عنابية واحدة، ورسالة تختارها أنت. والتغليف علينا.",
+        "button_label": "ابدأ البوكس",
+        "price": "540 ريال",
+        "price_note": "والتوصيل مجاني",
+        "background_color": "#F7F0EA",
+        "main_color": "#6E1420"
+      }
     }
   },
   "order": [
     "qamra_hero",
     "qamra_scents",
     "qamra_best",
+    "qamra_gift",
     "product_list_fa6P9H"
   ]
 }

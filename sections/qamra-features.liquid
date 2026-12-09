@@ -1,0 +1,88 @@
+<section class="q-feat" style="--q-feat-bg: {{ section.settings.background_color }}; --q-feat-main: {{ section.settings.main_color }}; --q-feat-icon: {{ section.settings.icon_color }};">
+  <div class="q-feat__inner">
+    <div class="q-feat__head">
+      {%- if section.settings.heading != blank -%}<h2 class="q-feat__title">{{ section.settings.heading }}</h2>{%- endif -%}
+      {%- if section.settings.text != blank -%}<p class="q-feat__text">{{ section.settings.text }}</p>{%- endif -%}
+    </div>
+    <ul class="q-feat__list">
+      {%- for block in section.blocks -%}
+        <li class="q-feat__item" {{ block.shopify_attributes }}>
+          <span class="q-feat__arch" aria-hidden="true">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              {%- case block.settings.icon -%}
+                {%- when 'truck' -%}<path d="M3 7h11v9H3Zm11 3h4l3 3v3h-7Z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>
+                {%- when 'return' -%}<path d="M4 9a8 8 0 1 1 0 6M4 4v5h5"/>
+                {%- when 'gift' -%}<path d="M4 10h16v11H4ZM3 6h18v4H3Zm9 0v15M12 6c-5 0-5-4-2.500-4S12 6 12 6s0-4 2.500-4S17 6 12 6"/>
+                {%- when 'cash' -%}<path d="M3 6h18v12H3Z"/><circle cx="12" cy="12" r="3"/>
+                {%- when 'shield' -%}<path d="M12 3 4 6v6c0 4.500 3.500 8 8 9 4.500-1 8-4.500 8-9V6Z"/><path d="m9 12 2 2 4-4"/>
+                {%- when 'moon' -%}<path d="M20 15.500A9.500 9.500 0 1 1 10.500 3 7.600 7.600 0 0 0 20 15.500Z"/>
+              {%- endcase -%}
+            </svg>
+          </span>
+          <span class="q-feat__item-title">{{ block.settings.title }}</span>
+          {%- if block.settings.text != blank -%}<span class="q-feat__item-text">{{ block.settings.text }}</span>{%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .q-feat { background: var(--q-feat-bg); }
+  .q-feat__inner { max-width: 1280px; margin: 0 auto; padding: 96px 32px; box-sizing: border-box; }
+  .q-feat__head { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 52px; }
+  .q-feat__title { margin: 0; font-family: var(--font-heading--family); font-weight: 600; font-size: 36px; line-height: 1.5; color: var(--q-feat-main); }
+  .q-feat__text { margin: 8px 0 0; max-width: 520px; font-size: 17px; line-height: 1.85; color: #5a443d; }
+  .q-feat__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  .q-feat__item { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .q-feat__arch {
+    width: 108px; height: 140px; padding-top: 30px; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--q-feat-main); color: var(--q-feat-icon);
+    clip-path: polygon(0 100%,0% 36%,2.11% 28.68%,5.59% 24.43%,10.43% 20.53%,16.38% 16.88%,23.18% 13.33%,30.57% 9.77%,38.31% 6.07%,46.13% 2.11%,50% 0%,53.87% 2.11%,61.69% 6.07%,69.43% 9.77%,76.82% 13.33%,83.62% 16.88%,89.57% 20.53%,94.41% 24.43%,97.89% 28.68%,100% 36%,100% 100%);
+  }
+  .q-feat__item-title { margin-top: 20px; font-family: var(--font-heading--family); font-weight: 600; font-size: 22px; line-height: 1.5; color: var(--q-feat-main); }
+  .q-feat__item-text { margin-top: 2px; font-size: 16px; line-height: 1.6; color: #4a342d; }
+  @media (max-width: 900px) {
+    .q-feat__inner { padding: 56px 20px; }
+    .q-feat__head { margin-bottom: 32px; }
+    .q-feat__title { font-size: 25px; }
+    .q-feat__text { font-size: 15px; }
+    .q-feat__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 14px; }
+    .q-feat__arch { width: 84px; height: 108px; padding-top: 22px; }
+    .q-feat__arch svg { width: 36px; height: 36px; }
+    .q-feat__item-title { margin-top: 14px; font-size: 17px; }
+    .q-feat__item-text { font-size: 14px; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Qamra features",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "من ليالينا إلى بابك" },
+    { "type": "text", "id": "text", "label": "Text", "default": "نهتم بعطرك من لحظة الطلب إلى لحظة الفتح." },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#F7F0EA" },
+    { "type": "color", "id": "main_color", "label": "Main color", "default": "#6E1420" },
+    { "type": "color", "id": "icon_color", "label": "Icon color", "default": "#E3BD86" }
+  ],
+  "blocks": [
+    { "type": "feature", "name": "Feature", "limit": 8, "settings": [
+      { "type": "select", "id": "icon", "label": "Icon", "default": "truck", "options": [
+        { "value": "truck", "label": "Truck" }, { "value": "return", "label": "Return" }, { "value": "gift", "label": "Gift" },
+        { "value": "cash", "label": "Cash" }, { "value": "shield", "label": "Shield" }, { "value": "moon", "label": "Moon" } ] },
+      { "type": "text", "id": "title", "label": "Title", "default": "توصيل سريع" },
+      { "type": "text", "id": "text", "label": "Text" }
+    ] }
+  ],
+  "presets": [
+    { "name": "Qamra features", "blocks": [
+      { "type": "feature", "settings": { "icon": "truck", "title": "توصيل سريع", "text": "مجاني فوق 300 ريال" } },
+      { "type": "feature", "settings": { "icon": "return", "title": "إرجاع سهل", "text": "خلال 14 يومًا" } },
+      { "type": "feature", "settings": { "icon": "gift", "title": "تغليف هدية", "text": "مع بطاقة برسالتك" } },
+      { "type": "feature", "settings": { "icon": "cash", "title": "الدفع عند الاستلام", "text": "في كل مناطق المملكة" } }
+    ] }
+  ]
+}
+{% endschema %}

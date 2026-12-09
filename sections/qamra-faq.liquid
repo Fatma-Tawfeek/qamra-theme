@@ -41,10 +41,11 @@
   .q-faq__list { margin-top: 20px; }
   .q-faq__item { border-bottom: 1px solid #6b3a33; }
   .q-faq__q {
-    list-style: none; min-height: 84px; display: flex; align-items: center; gap: 20px; cursor: pointer;
+    list-style: none; min-height: 84px; display: flex; align-items: center; gap: 20px; cursor: pointer; transition: color .2s;
     font-family: var(--font-heading--family); font-weight: 600; font-size: 20px; line-height: 1.6; color: #fff9f4;
   }
   .q-faq__q::-webkit-details-marker { display: none; }
+  .q-faq__q:hover { color: var(--q-faq-accent); }
   .q-faq__q:focus-visible { outline: 2px solid var(--q-faq-accent); outline-offset: 3px; }
   .q-faq__moon { flex: none; }
   .q-faq__full { opacity: 0; transition: opacity .3s; }

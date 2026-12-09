@@ -364,6 +364,50 @@
         "background_color": "#F7F0EA",
         "main_color": "#6E1420"
       }
+    },
+    "qamra_night": {
+      "type": "qamra-tonight",
+      "blocks": {
+        "n1": {
+          "type": "phase",
+          "settings": {
+            "label": "الافتتاحية",
+            "notes": "top",
+            "duration": "أول 15 دقيقة"
+          }
+        },
+        "n2": {
+          "type": "phase",
+          "settings": {
+            "label": "القلب",
+            "notes": "heart",
+            "duration": "حتى 4 ساعات"
+          }
+        },
+        "n3": {
+          "type": "phase",
+          "settings": {
+            "label": "القاعدة",
+            "notes": "base",
+            "duration": "إلى آخر الليل"
+          }
+        }
+      },
+      "block_order": [
+        "n1",
+        "n2",
+        "n3"
+      ],
+      "settings": {
+        "product": "badr",
+        "image": "shopify://shop_images/tonight-badr-moon.jpg",
+        "eyebrow": "عطر الليلة",
+        "text": "دافئ ومضيء مثل ليلة الرابع عشر. عنبر يذوب في الفانيليا، ويكتمل على بشرتك كما يكتمل القمر.",
+        "button_label": "أضف للسلة",
+        "phases_label": "مراحل العطر",
+        "background_color": "#180306",
+        "accent_color": "#E3BD86"
+      }
     }
   },
   "order": [
@@ -371,6 +415,7 @@
     "qamra_scents",
     "qamra_best",
     "qamra_gift",
+    "qamra_night",
     "product_list_fa6P9H"
   ]
 }

@@ -1,0 +1,134 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "qamra-product",
+      "blocks": {
+        "t1": {
+          "type": "tab",
+          "settings": {
+            "title": "قصة العطر",
+            "use_description": true,
+            "content": ""
+          }
+        },
+        "t2": {
+          "type": "tab",
+          "settings": {
+            "title": "طريقة الاستخدام",
+            "use_description": false,
+            "content": "<p>ابدأ بعينة واحدة كل ليلة. رشّة على المعصم وأخرى خلف الأذن، ودوّن العطر الذي بقي معك حتى الصباح.</p>"
+          }
+        },
+        "t3": {
+          "type": "tab",
+          "settings": {
+            "title": "الشحن والإرجاع",
+            "use_description": false,
+            "content": "<p>شحن مجاني للطلبات فوق 300 ريال. التوصيل من يوم إلى 3 أيام عمل داخل المدن الرئيسية، ومن 3 إلى 5 أيام لباقي مناطق المملكة.</p><p>يمكنك إرجاع العطر غير المفتوح خلال 14 يومًا من الاستلام.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "settings": {
+        "main_color": "#6E1420",
+        "media_background": "#1E0509",
+        "crumb_home": "الرئيسية",
+        "crumb_all": "العطور",
+        "gallery_label": "صورة",
+        "tax_note": "شامل الضريبة",
+        "qty_label": "الكمية",
+        "add_label": "أضف للسلة",
+        "show_gift": true,
+        "gift_title": "غلّفه كهدية",
+        "gift_text": "مع بطاقة عنابية برسالتك، مجانًا",
+        "gift_property": "تغليف هدية",
+        "gift_value": "نعم",
+        "gift_message_label": "رسالتك على البطاقة (اختياري)",
+        "gift_message_property": "رسالة البطاقة",
+        "whatsapp": "",
+        "whatsapp_label": "اطلب عبر واتساب",
+        "whatsapp_text": "مرحبًا، أريد طلب عطر"
+      }
+    },
+    "features": {
+      "type": "qamra-features",
+      "blocks": {
+        "w1": {
+          "type": "feature",
+          "settings": {
+            "icon": "truck",
+            "title": "توصيل سريع",
+            "text": "مجاني فوق 300 ريال"
+          }
+        },
+        "w2": {
+          "type": "feature",
+          "settings": {
+            "icon": "return",
+            "title": "إرجاع سهل",
+            "text": "خلال 14 يومًا"
+          }
+        },
+        "w3": {
+          "type": "feature",
+          "settings": {
+            "icon": "gift",
+            "title": "تغليف هدية",
+            "text": "مع بطاقة برسالتك"
+          }
+        },
+        "w4": {
+          "type": "feature",
+          "settings": {
+            "icon": "cash",
+            "title": "الدفع عند الاستلام",
+            "text": "في كل مناطق المملكة"
+          }
+        }
+      },
+      "block_order": [
+        "w1",
+        "w2",
+        "w3",
+        "w4"
+      ],
+      "settings": {
+        "heading": "من ليالينا إلى بابك",
+        "text": "نهتم بعطرك من لحظة الطلب إلى لحظة الفتح.",
+        "background_color": "#F7F0EA",
+        "main_color": "#6E1420",
+        "icon_color": "#E3BD86"
+      }
+    },
+    "related": {
+      "type": "qamra-bestsellers",
+      "settings": {
+        "heading": "العطور الكاملة",
+        "text": "وجدت عطرك؟ اطلبه بحجم 50 أو 100 مل.",
+        "button_label": "أضف للسلة",
+        "link_label": "كل العطور",
+        "link": "shopify://collections/all",
+        "background_color": "#180306",
+        "accent_color": "#E3BD86"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "features",
+    "related"
+  ]
+}

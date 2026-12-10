@@ -33,7 +33,7 @@
 
     <div class="q-best__grid" role="list">
       {%- for item in pool -%}
-        {%- if item.id == current_id or shown >= 4 -%}{%- continue -%}{%- endif -%}
+        {%- if item.id == current_id or shown >= 4 or item.type == 'عينات' -%}{%- continue -%}{%- endif -%}
         {%- liquid
           assign shown = shown | plus: 1
           assign v = item.selected_or_first_available_variant

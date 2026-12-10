@@ -1,0 +1,71 @@
+{%- assign p = section.settings.product -%}
+{%- if p != blank -%}
+<section class="q-samp" style="--q-samp-bg: {{ section.settings.background_color }}; --q-samp-main: {{ section.settings.main_color }};">
+  <div class="q-samp__inner">
+    <div class="q-samp__text">
+      {%- if section.settings.heading != blank -%}<h2 class="q-samp__title">{{ section.settings.heading }}</h2>{%- endif -%}
+      {%- if section.settings.text != blank -%}<p class="q-samp__sub">{{ section.settings.text }}</p>{%- endif -%}
+      <div class="q-samp__buy">
+        <span class="q-samp__price"><bdi>{{ p.price | money_without_trailing_zeros }}</bdi></span>
+        {%- form 'product', p -%}
+          <input type="hidden" name="id" value="{{ p.selected_or_first_available_variant.id }}">
+          <button type="submit" class="q-samp__add" {% unless p.available %}disabled{% endunless %}>
+            <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l1 13H4ZM9 8V6a3 3 0 0 1 6 0v2"/></svg>
+            {{ section.settings.button_label }}
+          </button>
+        {%- endform -%}
+      </div>
+    </div>
+    <a class="q-samp__arches" href="{{ p.url }}" aria-label="{{ p.title }}">
+      {%- for m in p.media limit: 6 -%}
+        {%- if m.media_type == 'image' -%}
+          <span class="q-samp__arch">{{ m.preview_image | image_url: width: 300 | image_tag: loading: 'lazy', alt: '' }}</span>
+        {%- endif -%}
+      {%- endfor -%}
+    </a>
+  </div>
+</section>
+{%- endif -%}
+
+<style>
+  .q-samp { background: var(--q-samp-bg); }
+  .q-samp__inner { max-width: 1280px; margin: 0 auto; padding: 88px 32px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 40px 56px; }
+  .q-samp__text { flex: 1 1 360px; min-width: 0; }
+  .q-samp__title { margin: 0; font-family: var(--font-heading--family); font-weight: 600; font-size: 36px; line-height: 1.5; color: var(--q-samp-main); }
+  .q-samp__sub { margin: 10px 0 0; max-width: 440px; font-size: 17px; line-height: 1.9; color: #4a342d; }
+  .q-samp__buy { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+  .q-samp__price { font-size: 24px; font-weight: 600; color: #261815; }
+  .q-samp__add { min-height: 56px; padding: 0 32px; display: inline-flex; align-items: center; gap: 10px; border: 0; border-radius: 3px; background: var(--q-samp-main); color: #fff9f4; font: 600 17px var(--font-body--family); cursor: pointer; transition: background-color .2s; }
+  .q-samp__add:hover:not([disabled]) { background: #3c0d15; }
+  .q-samp__add:focus-visible, .q-samp__arches:focus-visible { outline: 2px solid var(--q-samp-main); outline-offset: 3px; }
+  .q-samp__arches { flex: 1 1 560px; min-width: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; text-decoration: none; }
+  .q-samp__arch {
+    display: block; aspect-ratio: 5 / 7; overflow: hidden; background: #2a080e;
+    clip-path: polygon(0 100%,0% 36%,2.11% 28.68%,5.59% 24.43%,10.43% 20.53%,16.38% 16.88%,23.18% 13.33%,30.57% 9.77%,38.31% 6.07%,46.13% 2.11%,50% 0%,53.87% 2.11%,61.69% 6.07%,69.43% 9.77%,76.82% 13.33%,83.62% 16.88%,89.57% 20.53%,94.41% 24.43%,97.89% 28.68%,100% 36%,100% 100%);
+  }
+  .q-samp__arch img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  @media (max-width: 749px) {
+    .q-samp__inner { padding: 56px 20px; flex-direction: column-reverse; align-items: stretch; gap: 28px; }
+    .q-samp__title { font-size: 26px; }
+    .q-samp__sub { font-size: 15px; }
+    .q-samp__text, .q-samp__arches { flex: none; }
+    .q-samp__arches { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .q-samp__add { flex: 1 1 100%; justify-content: center; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Qamra samples box",
+  "tag": "div",
+  "settings": [
+    { "type": "product", "id": "product", "label": "Samples product" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "محتار بينها؟ جرّبها كلها" },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "ست عينات بحجم 5 مل في علبة واحدة. جرّب كل ليلة عطرًا، ثم اختر ما يبقى معك." },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "أضف علبة العينات" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#EFDCCB" },
+    { "type": "color", "id": "main_color", "label": "Main color", "default": "#6E1420" }
+  ],
+  "presets": [{ "name": "Qamra samples box" }]
+}
+{% endschema %}

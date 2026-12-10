@@ -1,0 +1,199 @@
+{%- liquid
+  assign is_all = false
+  if collection.handle == 'all' or collection.handle == blank
+    assign is_all = true
+  endif
+  assign hide_type = section.settings.hide_type | strip
+  assign per_page = section.settings.per_page
+-%}
+<div class="q-coll" style="--q-coll-main: {{ section.settings.main_color }}; --q-coll-accent: {{ section.settings.accent_color }};">
+  <section class="q-coll__hero">
+    {%- if section.settings.banner != blank -%}
+      {{ section.settings.banner | image_url: width: 2400 | image_tag: class: 'q-coll__hero-img', loading: 'eager', sizes: '100vw', widths: '750, 1100, 1500, 1920, 2400', alt: '' }}
+    {%- endif -%}
+    <div class="q-coll__hero-shade" aria-hidden="true"></div>
+    <div class="q-coll__hero-inner">
+      <nav class="q-coll__crumbs" aria-label="breadcrumb">
+        <a href="{{ routes.root_url }}">{{ section.settings.crumb_home }}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ collection.title }}</span>
+      </nav>
+      <h1 class="q-coll__title">
+        {%- if is_all and section.settings.all_heading != blank -%}{{ section.settings.all_heading }}{%- else -%}{{ collection.title }}{%- endif -%}
+      </h1>
+      {%- if is_all and section.settings.all_text != blank -%}
+        <p class="q-coll__desc">{{ section.settings.all_text }}</p>
+      {%- elsif collection.description != blank -%}
+        <div class="q-coll__desc">{{ collection.description }}</div>
+      {%- endif -%}
+    </div>
+  </section>
+
+  <section class="q-coll__body">
+    <div class="q-coll__bar">
+      <nav class="q-coll__chips" aria-label="{{ section.settings.chips_label | escape }}">
+        {%- assign all_count = 0 -%}
+        {%- for p in collections.all.products -%}
+          {%- unless hide_type != blank and p.type == hide_type -%}{%- assign all_count = all_count | plus: 1 -%}{%- endunless -%}
+        {%- endfor -%}
+        <a class="q-coll__chip" href="{{ routes.all_products_collection_url }}" {% if is_all %}aria-current="page"{% endif %}>
+          {{ section.settings.all_label }} <span class="q-coll__count">{{ all_count }}</span>
+        </a>
+        {%- for block in section.blocks -%}
+          {%- assign c = block.settings.collection -%}
+          {%- if c != blank -%}
+            <a class="q-coll__chip" href="{{ c.url }}" {% if c.handle == collection.handle %}aria-current="page"{% endif %} {{ block.shopify_attributes }}>
+              {{ block.settings.label | default: c.title }} <span class="q-coll__count">{{ c.products_count }}</span>
+            </a>
+          {%- endif -%}
+        {%- endfor -%}
+      </nav>
+      {%- if collection.sort_options.size > 0 -%}
+        <div class="q-coll__sort">
+          <label for="q-sort-{{ section.id }}">{{ section.settings.sort_label }}</label>
+          <select id="q-sort-{{ section.id }}" onchange="(function(s){var u=new URL(location.href);u.searchParams.set('sort_by',s.value);u.searchParams.delete('page');location.href=u;})(this)">
+            {%- assign current_sort = collection.sort_by | default: collection.default_sort_by -%}
+            {%- for o in collection.sort_options -%}
+              <option value="{{ o.value }}" {% if o.value == current_sort %}selected{% endif %}>{{ o.name }}</option>
+            {%- endfor -%}
+          </select>
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- paginate collection.products by per_page -%}
+      <ul class="q-coll__grid" role="list">
+        {%- for item in collection.products -%}
+          {%- if hide_type != blank and item.type == hide_type -%}{%- continue -%}{%- endif -%}
+          {%- liquid
+            assign v = item.selected_or_first_available_variant
+            assign notes = item.metafields.custom.top_notes.value | concat: item.metafields.custom.heart_notes.value | concat: item.metafields.custom.base_notes.value
+          -%}
+          <li class="q-coll__card">
+            <a class="q-coll__media" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+              {%- if item.featured_image -%}
+                {{ item.featured_image | image_url: width: 900 | image_tag: class: 'q-coll__img', loading: 'lazy', sizes: '(min-width: 990px) 400px, (min-width: 600px) 50vw, 100vw', widths: '400, 600, 900', alt: '' }}
+              {%- else -%}
+                {{ 'product-1' | placeholder_svg_tag: 'q-coll__img' }}
+              {%- endif -%}
+            </a>
+            <div class="q-coll__info">
+              <div class="q-coll__row">
+                <h2 class="q-coll__name"><a href="{{ item.url }}">{{ item.title }}</a></h2>
+                <span class="q-coll__price"><bdi>{{ v.price | money_without_trailing_zeros }}</bdi></span>
+              </div>
+              {%- if notes.size > 0 -%}<p class="q-coll__notes">{{ notes | join: ' · ' }}</p>{%- endif -%}
+              {%- form 'product', item, class: 'q-coll__form' -%}
+                <input type="hidden" name="id" value="{{ v.id }}">
+                <button type="submit" class="q-coll__add" {% unless v.available %}disabled{% endunless %} aria-label="{{ section.settings.add_label }}: {{ item.title }}">
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l1 13H4ZM9 8V6a3 3 0 0 1 6 0v2"/></svg>
+                  {%- if v.available -%}{{ section.settings.add_label }}{%- else -%}{{ 'products.product.sold_out' | t }}{%- endif -%}
+                </button>
+              {%- endform -%}
+            </div>
+          </li>
+        {%- else -%}
+          <li class="q-coll__empty">{{ section.settings.empty_text }}</li>
+        {%- endfor -%}
+      </ul>
+      {%- if paginate.pages > 1 -%}
+        <nav class="q-coll__pages" aria-label="pagination">{{ paginate | default_pagination: next: '›', previous: '‹' }}</nav>
+      {%- endif -%}
+    {%- endpaginate -%}
+  </section>
+</div>
+
+<style>
+  .q-coll { background: #f7f0ea; }
+  .q-coll__hero { position: relative; isolation: isolate; min-height: 396px; display: flex; align-items: center; background: #1e0509; color: #fff9f4; overflow: hidden; }
+  .q-coll__hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left center; z-index: -2; }
+  .q-coll__hero-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to left, rgb(30 5 9 / .85) 0%, rgb(30 5 9 / .55) 45%, rgb(30 5 9 / .1) 75%); }
+  [dir='ltr'] .q-coll__hero-shade { background: linear-gradient(to right, rgb(30 5 9 / .85) 0%, rgb(30 5 9 / .55) 45%, rgb(30 5 9 / .1) 75%); }
+  .q-coll__hero-inner { width: 100%; max-width: 1280px; margin: 0 auto; padding: 56px 32px; box-sizing: border-box; }
+  .q-coll__crumbs { display: flex; gap: 8px; font-size: 14px; color: #f1dfd0; }
+  .q-coll__crumbs a { color: #f1dfd0; text-decoration: none; }
+  .q-coll__crumbs a:hover { color: var(--q-coll-accent); }
+  .q-coll__crumbs [aria-current] { color: var(--q-coll-accent); font-weight: 600; }
+  .q-coll__title { margin: 18px 0 0; font-family: var(--font-heading--family); font-weight: 600; font-size: 52px; line-height: 1.35; color: #fff9f4; }
+  .q-coll__desc, .q-coll__desc p { margin: 10px 0 0; max-width: 440px; font-size: 17px; line-height: 1.9; color: #f1dfd0; }
+  .q-coll__body { max-width: 1280px; margin: 0 auto; padding: 40px 32px 96px; box-sizing: border-box; }
+  .q-coll__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin-bottom: 32px; }
+  .q-coll__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .q-coll__chip { min-height: 46px; padding: 0 20px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #b98f74; border-radius: 3px; background: #fffaf6; color: var(--q-coll-main); font-size: 16px; font-weight: 600; text-decoration: none; transition: background-color .2s, color .2s; }
+  .q-coll__chip:hover { border-color: var(--q-coll-main); }
+  .q-coll__chip[aria-current] { background: var(--q-coll-main); border-color: var(--q-coll-main); color: #fff9f4; }
+  .q-coll__count { font-size: 13px; font-weight: 400; opacity: .8; }
+  .q-coll__chip:focus-visible, .q-coll__sort select:focus-visible { outline: 2px solid var(--q-coll-main); outline-offset: 3px; }
+  .q-coll__sort { display: flex; align-items: center; gap: 10px; font-size: 15px; color: #5a443d; }
+  .q-coll__sort select { min-height: 46px; padding: 0 14px; border: 1px solid #b98f74; border-radius: 3px; background: #fffaf6; color: #261815; font: 500 15px var(--font-body--family); cursor: pointer; }
+  .q-coll__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .q-coll__card { display: flex; flex-direction: column; background: #fff; border-radius: 4px; overflow: hidden; }
+  .q-coll__media { display: block; aspect-ratio: 9 / 10; overflow: hidden; background: #2a080e; }
+  .q-coll__img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease; }
+  .q-coll__card:hover .q-coll__img { transform: scale(1.04); }
+  .q-coll__info { flex: 1; display: flex; flex-direction: column; padding: 22px 24px 24px; }
+  .q-coll__row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .q-coll__name { margin: 0; font-family: var(--font-heading--family); font-weight: 600; font-size: 22px; line-height: 1.5; }
+  .q-coll__name a { color: var(--q-coll-main); text-decoration: none; }
+  .q-coll__name a:hover { color: #8a4e20; }
+  .q-coll__price { flex: none; font-size: 19px; font-weight: 600; color: #261815; }
+  .q-coll__notes { margin: 4px 0 0; font-size: 15px; line-height: 1.7; color: #5a443d; }
+  .q-coll__form { margin-top: auto; padding-top: 18px; }
+  .q-coll__add { width: 100%; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid var(--q-coll-main); border-radius: 3px; background: transparent; color: var(--q-coll-main); font: 600 16px var(--font-body--family); cursor: pointer; transition: background-color .2s, color .2s; }
+  .q-coll__add:hover:not([disabled]) { background: var(--q-coll-main); color: #fff9f4; }
+  .q-coll__add[disabled] { opacity: .5; cursor: not-allowed; }
+  .q-coll__add:focus-visible, .q-coll__name a:focus-visible { outline: 2px solid var(--q-coll-main); outline-offset: 3px; }
+  .q-coll__empty { grid-column: 1 / -1; padding: 48px 0; text-align: center; font-size: 17px; color: #5a443d; }
+  .q-coll__pages { margin-top: 40px; display: flex; justify-content: center; gap: 12px; font-size: 16px; }
+  .q-coll__pages a, .q-coll__pages span { padding: 6px 10px; color: var(--q-coll-main); text-decoration: none; }
+  .q-coll__pages .page.current { font-weight: 700; border-bottom: 2px solid var(--q-coll-main); }
+  @media (prefers-reduced-motion: reduce) { .q-coll__img { transition: none; } }
+  @media (max-width: 989px) { .q-coll__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
+  @media (max-width: 749px) {
+    .q-coll__hero { min-height: 300px; }
+    .q-coll__hero-img { object-position: 20% center; }
+    .q-coll__hero-shade, [dir='ltr'] .q-coll__hero-shade { background: rgb(30 5 9 / .7); }
+    .q-coll__hero-inner { padding: 40px 20px; }
+    .q-coll__title { font-size: 34px; }
+    .q-coll__desc, .q-coll__desc p { font-size: 15px; }
+    .q-coll__body { padding: 24px 16px 56px; }
+    .q-coll__chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none; }
+    .q-coll__chips::-webkit-scrollbar { display: none; }
+    .q-coll__chip { flex: none; }
+    .q-coll__info { padding: 14px 14px 16px; }
+    .q-coll__row { flex-direction: column; gap: 0; }
+    .q-coll__name { font-size: 18px; }
+    .q-coll__price { font-size: 16px; }
+    .q-coll__notes { font-size: 13px; }
+    .q-coll__add { min-height: 44px; font-size: 14px; gap: 6px; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Qamra collection",
+  "tag": "div",
+  "settings": [
+    { "type": "image_picker", "id": "banner", "label": "Banner image" },
+    { "type": "text", "id": "crumb_home", "label": "Breadcrumb: home", "default": "الرئيسية" },
+    { "type": "text", "id": "all_heading", "label": "Heading on all products page", "default": "ستة عطور لكل ليلة" },
+    { "type": "textarea", "id": "all_text", "label": "Text on all products page", "default": "من أول الشفق إلى اكتمال البدر. اختر الرائحة التي تشبه ليلتك." },
+    { "type": "text", "id": "chips_label", "label": "Filter label (screen readers)", "default": "تصفية حسب الرائحة" },
+    { "type": "text", "id": "all_label", "label": "All chip label", "default": "الكل" },
+    { "type": "text", "id": "sort_label", "label": "Sort label", "default": "الترتيب" },
+    { "type": "text", "id": "add_label", "label": "Add to cart label", "default": "أضف للسلة" },
+    { "type": "text", "id": "empty_text", "label": "Empty collection text", "default": "لا توجد عطور هنا حاليًا." },
+    { "type": "text", "id": "hide_type", "label": "Hide product type from grid", "default": "عينات", "info": "Products of this type are left out of the grid and the count" },
+    { "type": "range", "id": "per_page", "label": "Products per page", "min": 6, "max": 48, "step": 3, "default": 24 },
+    { "type": "color", "id": "main_color", "label": "Main color", "default": "#6E1420" },
+    { "type": "color", "id": "accent_color", "label": "Accent color", "default": "#E3BD86" }
+  ],
+  "blocks": [
+    { "type": "chip", "name": "Scent filter", "settings": [
+      { "type": "collection", "id": "collection", "label": "Collection" },
+      { "type": "text", "id": "label", "label": "Label", "info": "Uses the collection title if empty" }
+    ] }
+  ],
+  "presets": [{ "name": "Qamra collection" }]
+}
+{% endschema %}

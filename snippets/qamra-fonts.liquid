@@ -1,59 +1,28 @@
-<link
-  rel="preload"
-  href="{{ 'kufam-600-arabic.woff2' | asset_url }}"
-  as="font"
-  type="font/woff2"
-  crossorigin>
-<link
-  rel="preload"
-  href="{{ 'plex-arabic-400-arabic.woff2' | asset_url }}"
-  as="font"
-  type="font/woff2"
-  crossorigin>
+{%- comment -%}
+  Qamra fonts. Keep each unicode-range on one line with no spaces inside the
+  code points (U+0600-06FF), or the browser drops the whole descriptor.
+{%- endcomment -%}
+<link rel="preload" href="{{ 'kufam-600-arabic.woff2' | asset_url }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ 'plex-arabic-400-arabic.woff2' | asset_url }}" as="font" type="font/woff2" crossorigin>
 <style>
-  @font-face {
-    font-family: 'Kufam';
-    src: url('{{ 'kufam-600-arabic.woff2' | asset_url }}') format('woff2');
-    font-weight: 600;
-    font-display: swap;
-    unicode-range: U + 600-06FF
-    , U + 750-077F
-    , U+FB50-FDFF
-    , U+FE70-FEFF;
-  }
-  @font-face {
-    font-family: 'Kufam';
-    src: url('{{ 'kufam-600-latin.woff2' | asset_url }}') format('woff2');
-    font-weight: 600;
-    font-display: swap;
-    unicode-range: U + 0-00FF;
-  }
+  /* prettier-ignore */
+  @font-face { font-family: 'saudi_riyal'; src: url('{{ 'saudi_riyal.woff2' | asset_url }}') format('woff2'); font-display: swap; unicode-range: U+20C1, U+E900; }
+  /* prettier-ignore */
+  @font-face { font-family: 'Kufam'; src: url('{{ 'kufam-600-arabic.woff2' | asset_url }}') format('woff2'); font-weight: 600; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+  /* prettier-ignore */
+  @font-face { font-family: 'Kufam'; src: url('{{ 'kufam-600-latin.woff2' | asset_url }}') format('woff2'); font-weight: 600; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F; }
   {%- for w in (4..6) -%}
     {%- assign weight = w | times: 100 -%}
-    @font-face {
-      font-family: 'IBM Plex Sans Arabic';
-      src: url('{{ 'plex-arabic-' | append: weight | append: '-arabic.woff2' | asset_url }}') format('woff2');
-      font-weight: {{ weight }};
-      font-display: swap;
-      unicode-range: U + 600-06FF
-      , U + 750-077F
-      , U+FB50-FDFF
-      , U+FE70-FEFF;
-    }
-    @font-face {
-      font-family: 'IBM Plex Sans Arabic';
-      src: url('{{ 'plex-arabic-' | append: weight | append: '-latin.woff2' | asset_url }}') format('woff2');
-      font-weight: {{ weight }};
-      font-display: swap;
-      unicode-range: U + 0-00FF;
-    }
+    /* prettier-ignore */
+    @font-face { font-family: 'IBM Plex Sans Arabic'; src: url('{{ 'plex-arabic-' | append: weight | append: '-arabic.woff2' | asset_url }}') format('woff2'); font-weight: {{ weight }}; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+    /* prettier-ignore */
+    @font-face { font-family: 'IBM Plex Sans Arabic'; src: url('{{ 'plex-arabic-' | append: weight | append: '-latin.woff2' | asset_url }}') format('woff2'); font-weight: {{ weight }}; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F; }
   {%- endfor -%}
-  :root  {
-    --font-heading--family: 'Kufam'
-    , sans-serif;
+  :root {
+    --font-heading--family: 'saudi_riyal', 'Kufam', sans-serif;
     --font-heading--weight: 600;
-    --font-body--family: 'IBM Plex Sans Arabic'
-    , sans-serif;
+    --font-body--family: 'saudi_riyal', 'IBM Plex Sans Arabic', sans-serif;
     --font-body--weight: 400;
   }
+  .q-riyal { font-family: 'saudi_riyal', sans-serif; font-weight: 400; }
 </style>

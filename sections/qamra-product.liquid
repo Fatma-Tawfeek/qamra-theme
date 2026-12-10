@@ -1,0 +1,291 @@
+{%- liquid
+  assign current = product.selected_or_first_available_variant
+  assign sid = section.id
+-%}
+<section class="q-pdp" id="q-pdp-{{ sid }}" style="--q-pdp-main: {{ section.settings.main_color }}; --q-pdp-media-bg: {{ section.settings.media_background }};">
+  <div class="q-pdp__media">
+    <div class="q-pdp__stage">
+      {%- for media in product.media -%}
+        {%- if media.media_type == 'image' -%}
+          {%- liquid
+            assign load = 'lazy'
+            if forloop.first
+              assign load = 'eager'
+            endif
+          -%}
+          <div class="q-pdp__slide{% if forloop.first %} is-active{% endif %}" data-index="{{ forloop.index0 }}">
+            {{ media.preview_image | image_url: width: 1800 | image_tag: class: 'q-pdp__img', loading: load, sizes: '(min-width: 990px) 50vw, 100vw', widths: '600, 900, 1200, 1500, 1800', alt: media.alt | default: product.title }}
+          </div>
+        {%- endif -%}
+      {%- else -%}
+        <div class="q-pdp__slide is-active">{{ 'product-1' | placeholder_svg_tag: 'q-pdp__img' }}</div>
+      {%- endfor -%}
+    </div>
+    {%- if product.media.size > 1 -%}
+      <div class="q-pdp__thumbs" role="group" aria-label="{{ section.settings.gallery_label | escape }}">
+        {%- for media in product.media -%}
+          {%- if media.media_type == 'image' -%}
+            <button type="button" class="q-pdp__thumb" data-index="{{ forloop.index0 }}" aria-label="{{ section.settings.gallery_label | escape }} {{ forloop.index }}" {% if forloop.first %}aria-current="true"{% endif %}>
+              {{ media.preview_image | image_url: width: 200 | image_tag: loading: 'lazy', alt: '' }}
+            </button>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+
+  <div class="q-pdp__info">
+    <nav class="q-pdp__crumbs" aria-label="breadcrumb">
+      <a href="{{ routes.root_url }}">{{ section.settings.crumb_home }}</a>
+      <span aria-hidden="true">/</span>
+      <a href="{{ routes.all_products_collection_url }}">{{ section.settings.crumb_all }}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{{ product.title }}</span>
+    </nav>
+
+    <h1 class="q-pdp__title">{{ product.title }}</h1>
+    {%- assign tagline = product.metafields.custom.tagline.value -%}
+    {%- if tagline != blank -%}<p class="q-pdp__tagline">{{ tagline }}</p>{%- endif -%}
+
+    <div class="q-pdp__price-row">
+      <span class="q-pdp__price" data-price><bdi>{{ current.price | money_without_trailing_zeros }}</bdi></span>
+      {%- if current.compare_at_price > current.price -%}
+        <s class="q-pdp__compare"><bdi>{{ current.compare_at_price | money_without_trailing_zeros }}</bdi></s>
+      {%- endif -%}
+      {%- if section.settings.tax_note != blank -%}<span class="q-pdp__tax">{{ section.settings.tax_note }}</span>{%- endif -%}
+    </div>
+
+    {%- form 'product', product, class: 'q-pdp__form' -%}
+      {%- unless product.has_only_default_variant -%}
+        <fieldset class="q-pdp__sizes">
+          <legend class="q-pdp__label">{{ product.options.first }}</legend>
+          <div class="q-pdp__size-grid">
+            {%- for v in product.variants reversed -%}
+              <label class="q-pdp__size{% unless v.available %} is-sold{% endunless %}">
+                <input type="radio" name="id" value="{{ v.id }}" data-price="{{ v.price | money_without_trailing_zeros | escape }}" {% if v.id == current.id %}checked{% endif %} {% unless v.available %}disabled{% endunless %}>
+                <span class="q-pdp__size-name">{{ v.title }}</span>
+                <span class="q-pdp__size-price"><bdi>{{ v.price | money_without_trailing_zeros }}</bdi></span>
+              </label>
+            {%- endfor -%}
+          </div>
+        </fieldset>
+      {%- else -%}
+        <input type="hidden" name="id" value="{{ current.id }}">
+      {%- endunless -%}
+
+      {%- if section.settings.show_gift -%}
+        <div class="q-pdp__gift">
+          <label class="q-pdp__gift-row">
+            <input type="checkbox" name="properties[{{ section.settings.gift_property | escape }}]" value="{{ section.settings.gift_value | escape }}" class="q-pdp__gift-check">
+            <span class="q-pdp__gift-text">
+              <span class="q-pdp__gift-title">{{ section.settings.gift_title }}</span>
+              <span class="q-pdp__gift-sub">{{ section.settings.gift_text }}</span>
+            </span>
+            <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="q-pdp__gift-icon"><path d="M4 10h16v11H4ZM3 6h18v4H3Zm9 0v15M12 6c-5 0-5-4-2.500-4S12 6 12 6s0-4 2.500-4S17 6 12 6"/></svg>
+          </label>
+          <div class="q-pdp__gift-msg">
+            <label for="q-gift-msg-{{ sid }}" class="q-pdp__gift-msg-label">{{ section.settings.gift_message_label }}</label>
+            <textarea id="q-gift-msg-{{ sid }}" name="properties[{{ section.settings.gift_message_property | escape }}]" maxlength="150" rows="2" disabled></textarea>
+          </div>
+        </div>
+      {%- endif -%}
+
+      <div class="q-pdp__buy">
+        <div class="q-pdp__qty">
+          <button type="button" class="q-pdp__qty-btn" data-step="1" aria-label="+">+</button>
+          <input type="number" name="quantity" value="1" min="1" max="20" aria-label="{{ section.settings.qty_label | escape }}">
+          <button type="button" class="q-pdp__qty-btn" data-step="-1" aria-label="−">−</button>
+        </div>
+        <button type="submit" class="q-pdp__add" {% unless current.available %}disabled{% endunless %}>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l1 13H4ZM9 8V6a3 3 0 0 1 6 0v2"/></svg>
+          <span>{%- if current.available -%}{{ section.settings.add_label }}{%- else -%}{{ 'products.product.sold_out' | t }}{%- endif -%}</span>
+        </button>
+      </div>
+    {%- endform -%}
+
+    {%- if section.settings.whatsapp != blank -%}
+      <a class="q-pdp__wa" href="{{ section.settings.whatsapp }}?text={{ section.settings.whatsapp_text | append: ' ' | append: product.title | url_encode }}" target="_blank" rel="noopener">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.300-4A8 8 0 1 1 8.500 19Z"/></svg>
+        {{ section.settings.whatsapp_label }}
+      </a>
+    {%- endif -%}
+
+    <div class="q-pdp__acc">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          if block.settings.use_description
+            assign body = product.description
+          else
+            assign body = block.settings.content
+          endif
+        -%}
+        {%- if body != blank -%}
+          <details class="q-pdp__acc-item" {{ block.shopify_attributes }}>
+            <summary class="q-pdp__acc-q">
+              <svg aria-hidden="true" width="24" height="24" viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#3C0D15"/><path d="M30 4A26 26 0 0 1 30 56Z" fill="#E9C48C"/></svg>
+              {{ block.settings.title }}
+            </summary>
+            <div class="q-pdp__acc-a">{{ body }}</div>
+          </details>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const root = document.getElementById('q-pdp-{{ sid }}');
+    if (!root) return;
+    const slides = root.querySelectorAll('.q-pdp__slide');
+    root.querySelectorAll('.q-pdp__thumb').forEach((t) => t.addEventListener('click', () => {
+      const i = t.dataset.index;
+      slides.forEach((s) => s.classList.toggle('is-active', s.dataset.index === i));
+      root.querySelectorAll('.q-pdp__thumb').forEach((x) => x.toggleAttribute('aria-current', x === t));
+    }));
+    const price = root.querySelector('[data-price] bdi');
+    root.querySelectorAll('.q-pdp__size input').forEach((r) => r.addEventListener('change', () => {
+      if (price) price.textContent = r.dataset.price;
+      const url = new URL(location.href); url.searchParams.set('variant', r.value);
+      history.replaceState(null, '', url);
+    }));
+    const qty = root.querySelector('.q-pdp__qty input');
+    root.querySelectorAll('.q-pdp__qty-btn').forEach((b) => b.addEventListener('click', () => {
+      qty.value = Math.min(20, Math.max(1, (parseInt(qty.value, 10) || 1) + Number(b.dataset.step)));
+    }));
+    const gift = root.querySelector('.q-pdp__gift-check');
+    const msg = root.querySelector('.q-pdp__gift-msg textarea');
+    if (gift && msg) gift.addEventListener('change', () => { msg.disabled = !gift.checked; if (gift.checked) msg.focus(); });
+  })();
+</script>
+
+<style>
+  .q-pdp { display: grid; grid-template-columns: 1fr 1fr; background: #f7f0ea; }
+  .q-pdp__media { position: relative; background: var(--q-pdp-media-bg); min-height: 880px; overflow: hidden; }
+  .q-pdp__stage, .q-pdp__slide { position: absolute; inset: 0; }
+  .q-pdp__slide { opacity: 0; transition: opacity .4s ease; }
+  .q-pdp__slide.is-active { opacity: 1; }
+  .q-pdp__img { width: 100%; height: 100%; object-fit: cover; object-position: center 60%; display: block; }
+  .q-pdp__thumbs { position: absolute; z-index: 2; top: 50%; inset-inline-end: 32px; transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; }
+  .q-pdp__thumb { width: 70px; height: 84px; padding: 0; border: 1px solid rgb(255 249 244 / .35); border-radius: 3px; overflow: hidden; background: #1e0509; cursor: pointer; }
+  .q-pdp__thumb[aria-current] { border: 2px solid #f7f0ea; }
+  .q-pdp__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .q-pdp__thumb:focus-visible { outline: 2px solid #e3bd86; outline-offset: 2px; }
+  .q-pdp__info { padding: 48px 88px 56px 32px; box-sizing: border-box; max-width: 640px; justify-self: start; width: 100%; }
+  [dir='ltr'] .q-pdp__info { padding: 48px 32px 56px 88px; }
+  .q-pdp__crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; color: #5a443d; }
+  .q-pdp__crumbs a { color: #5a443d; text-decoration: none; }
+  .q-pdp__crumbs a:hover { color: var(--q-pdp-main); }
+  .q-pdp__crumbs [aria-current] { color: var(--q-pdp-main); font-weight: 600; }
+  .q-pdp__title { margin: 24px 0 0; font-family: var(--font-heading--family); font-weight: 600; font-size: 52px; line-height: 1.3; color: var(--q-pdp-main); }
+  .q-pdp__tagline { margin: 10px 0 0; font-size: 17px; line-height: 1.8; color: #4a342d; }
+  .q-pdp__price-row { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+  .q-pdp__price { font-size: 28px; font-weight: 600; color: #261815; }
+  .q-pdp__compare { font-size: 18px; color: #8a7068; }
+  .q-pdp__tax { font-size: 14px; color: #5a443d; }
+  .q-pdp__form { margin-top: 26px; }
+  .q-pdp__sizes { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .q-pdp__label { padding: 0; margin-bottom: 12px; font-size: 16px; font-weight: 600; color: #261815; }
+  .q-pdp__size-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .q-pdp__size {
+    position: relative; min-height: 66px; padding: 10px 8px; box-sizing: border-box;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    border: 1px solid #b98f74; border-radius: 3px; background: #fffaf6; cursor: pointer; text-align: center;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .q-pdp__size input { position: absolute; opacity: 0; pointer-events: none; }
+  .q-pdp__size-name { font-size: 17px; font-weight: 600; color: #261815; }
+  .q-pdp__size-price { font-size: 14px; color: #5a443d; }
+  .q-pdp__size:has(input:checked) { border: 2px solid var(--q-pdp-main); box-shadow: inset 0 0 0 1px var(--q-pdp-main); }
+  .q-pdp__size:has(input:checked) .q-pdp__size-name, .q-pdp__size:has(input:checked) .q-pdp__size-price { color: var(--q-pdp-main); }
+  .q-pdp__size:has(input:focus-visible) { outline: 2px solid var(--q-pdp-main); outline-offset: 3px; }
+  .q-pdp__size.is-sold { opacity: .45; cursor: not-allowed; text-decoration: line-through; }
+  .q-pdp__gift { margin-top: 16px; border: 1px solid #dfc8b6; border-radius: 3px; background: #fffaf6; }
+  .q-pdp__gift-row { display: flex; align-items: center; gap: 14px; padding: 14px 18px; cursor: pointer; }
+  .q-pdp__gift-check { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--q-pdp-main); }
+  .q-pdp__gift-text { flex: 1; }
+  .q-pdp__gift-title { display: block; font-size: 16px; font-weight: 600; color: var(--q-pdp-main); }
+  .q-pdp__gift-sub { display: block; font-size: 14px; color: #5a443d; }
+  .q-pdp__gift-icon { flex: none; color: #8a4e20; }
+  .q-pdp__gift-msg { display: none; padding: 0 18px 16px; }
+  .q-pdp__gift:has(.q-pdp__gift-check:checked) .q-pdp__gift-msg { display: block; }
+  .q-pdp__gift-msg-label { display: block; margin-bottom: 6px; font-size: 14px; color: #4a342d; }
+  .q-pdp__gift-msg textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #b98f74; border-radius: 3px; background: #fff; font: 400 15px var(--font-body--family); color: #261815; resize: vertical; }
+  .q-pdp__buy { margin-top: 16px; display: flex; gap: 10px; }
+  .q-pdp__qty { flex: none; display: flex; align-items: center; border: 1px solid #b98f74; border-radius: 3px; background: #fffaf6; }
+  .q-pdp__qty-btn { width: 40px; height: 54px; border: 0; background: none; font-size: 22px; color: var(--q-pdp-main); cursor: pointer; }
+  .q-pdp__qty input { width: 36px; border: 0; background: none; text-align: center; font: 600 17px var(--font-body--family); color: #261815; -moz-appearance: textfield; }
+  .q-pdp__qty input::-webkit-inner-spin-button, .q-pdp__qty input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .q-pdp__add {
+    flex: 1; min-height: 56px; border: 0; border-radius: 3px; background: var(--q-pdp-main); color: #fff9f4;
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    font: 600 17px var(--font-body--family); cursor: pointer; transition: background-color .2s;
+  }
+  .q-pdp__add:hover:not([disabled]) { background: #3c0d15; }
+  .q-pdp__add[disabled] { opacity: .5; cursor: not-allowed; }
+  .q-pdp__add:focus-visible, .q-pdp__qty-btn:focus-visible, .q-pdp__wa:focus-visible { outline: 2px solid var(--q-pdp-main); outline-offset: 3px; }
+  .q-pdp__wa { margin-top: 10px; min-height: 54px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid #1c7a4a; border-radius: 3px; color: #1c7a4a; font-size: 16px; font-weight: 600; text-decoration: none; }
+  .q-pdp__wa:hover { background: rgb(28 122 74 / .06); }
+  .q-pdp__acc { margin-top: 22px; border-top: 1px solid #dfc8b6; }
+  .q-pdp__acc-item { border-bottom: 1px solid #dfc8b6; }
+  .q-pdp__acc-q { list-style: none; min-height: 60px; display: flex; align-items: center; gap: 14px; cursor: pointer; font-family: var(--font-heading--family); font-weight: 600; font-size: 17px; color: var(--q-pdp-main); transition: color .2s; }
+  .q-pdp__acc-q::-webkit-details-marker { display: none; }
+  .q-pdp__acc-q:hover { color: #8a4e20; }
+  .q-pdp__acc-q:focus-visible { outline: 2px solid var(--q-pdp-main); outline-offset: 3px; }
+  .q-pdp__acc-q svg { flex: none; }
+  .q-pdp__acc-a { padding: 0 38px 20px 0; font-size: 16px; line-height: 1.9; color: #4a342d; }
+  [dir='ltr'] .q-pdp__acc-a { padding: 0 0 20px 38px; }
+  .q-pdp__acc-a p { margin: 0 0 8px; }
+  .q-pdp { interpolate-size: allow-keywords; }
+  .q-pdp__acc-item::details-content { block-size: 0; overflow: hidden; transition: block-size .4s cubic-bezier(.4,0,.2,1), content-visibility .4s allow-discrete; }
+  .q-pdp__acc-item[open]::details-content { block-size: auto; }
+  @media (prefers-reduced-motion: reduce) { .q-pdp__slide, .q-pdp__acc-item::details-content { transition: none; } }
+  @media (max-width: 989px) {
+    .q-pdp { grid-template-columns: 1fr; }
+    .q-pdp__media { min-height: 0; aspect-ratio: 4 / 5; }
+    .q-pdp__thumbs { top: auto; bottom: 16px; inset-inline-end: 50%; transform: translateX(50%); flex-direction: row; }
+    [dir='ltr'] .q-pdp__thumbs { transform: translateX(-50%); inset-inline-end: auto; left: 50%; }
+    .q-pdp__thumb { width: 52px; height: 62px; }
+    .q-pdp__info, [dir='ltr'] .q-pdp__info { padding: 24px 20px 48px; max-width: none; }
+    .q-pdp__title { margin-top: 16px; font-size: 38px; }
+    .q-pdp__tagline { font-size: 16px; }
+    .q-pdp__price { font-size: 24px; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Qamra product",
+  "tag": "div",
+  "settings": [
+    { "type": "color", "id": "main_color", "label": "Main color", "default": "#6E1420" },
+    { "type": "color", "id": "media_background", "label": "Image background", "default": "#1E0509" },
+    { "type": "text", "id": "crumb_home", "label": "Breadcrumb: home", "default": "الرئيسية" },
+    { "type": "text", "id": "crumb_all", "label": "Breadcrumb: all products", "default": "العطور" },
+    { "type": "text", "id": "gallery_label", "label": "Gallery label (screen readers)", "default": "صورة" },
+    { "type": "text", "id": "tax_note", "label": "Text next to price", "default": "شامل الضريبة" },
+    { "type": "text", "id": "qty_label", "label": "Quantity label (screen readers)", "default": "الكمية" },
+    { "type": "text", "id": "add_label", "label": "Add to cart label", "default": "أضف للسلة" },
+    { "type": "header", "content": "Gift wrap" },
+    { "type": "checkbox", "id": "show_gift", "label": "Show gift wrap option", "default": true },
+    { "type": "text", "id": "gift_title", "label": "Title", "default": "غلّفه كهدية" },
+    { "type": "text", "id": "gift_text", "label": "Text", "default": "مع بطاقة عنابية برسالتك، مجانًا" },
+    { "type": "text", "id": "gift_property", "label": "Order note name", "default": "تغليف هدية" },
+    { "type": "text", "id": "gift_value", "label": "Order note value", "default": "نعم" },
+    { "type": "text", "id": "gift_message_label", "label": "Message label", "default": "رسالتك على البطاقة (اختياري)" },
+    { "type": "text", "id": "gift_message_property", "label": "Message order note name", "default": "رسالة البطاقة" },
+    { "type": "header", "content": "WhatsApp" },
+    { "type": "url", "id": "whatsapp", "label": "WhatsApp link", "info": "Example: https://wa.me/9665XXXXXXXX. The button is hidden when empty." },
+    { "type": "text", "id": "whatsapp_label", "label": "Button label", "default": "اطلب عبر واتساب" },
+    { "type": "text", "id": "whatsapp_text", "label": "Message text", "default": "مرحبًا، أريد طلب عطر" }
+  ],
+  "blocks": [
+    { "type": "tab", "name": "Info tab", "settings": [
+      { "type": "text", "id": "title", "label": "Title", "default": "قصة العطر" },
+      { "type": "checkbox", "id": "use_description", "label": "Show product description", "default": false },
+      { "type": "richtext", "id": "content", "label": "Content" }
+    ] }
+  ],
+  "presets": [{ "name": "Qamra product" }]
+}
+{% endschema %}

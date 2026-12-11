@@ -25,13 +25,15 @@
         "aside_heading": "طرق أخرى للتواصل",
         "aside_text": "نحب نسمع منك، سواء كنت تختار عطرك الأول أو تجهّز هدية.",
         "whatsapp_label": "راسلنا على واتساب",
+        "whatsapp_url": "https://wa.me/9665XXXXXXXX",
         "email_title": "البريد الإلكتروني",
+        "email": "",
         "hours_title": "مواعيد الرد",
         "hours": "يوميًا من 10 صباحًا إلى 7 مساءً",
         "faq_label": "أو اقرأ الأسئلة الشائعة",
         "faq_link": "/#faq",
-        "main_color": "#6E1420",
-        "accent_color": "#E3BD86"
+        "main_color": "#6e1420",
+        "accent_color": "#e3bd86"
       }
     }
   },

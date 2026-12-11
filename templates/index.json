@@ -63,7 +63,8 @@
         "button_label": "تسوّق العطور",
         "button_link": "shopify://collections/all",
         "button2_label": "أو شاهد الأكثر مبيعًا",
-        "button2_link": "shopify://collections/all"
+        "button2_link": "shopify://collections/all",
+        "image_ltr": "shopify://shop_images/hero-en.jpg"
       }
     },
     "qamra_scents": {

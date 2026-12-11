@@ -59,7 +59,8 @@
         "cta2_label": "اصنع بوكس هدية",
         "cta2_link": "shopify://products/gift-box",
         "main_color": "#6E1420",
-        "accent_color": "#E3BD86"
+        "accent_color": "#E3BD86",
+        "hero_image_ltr": "shopify://shop_images/hero-en.jpg"
       }
     }
   },

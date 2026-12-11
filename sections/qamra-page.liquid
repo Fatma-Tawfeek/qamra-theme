@@ -1,0 +1,88 @@
+<div class="q-page" style="--q-pg-main: {{ section.settings.main_color }}; --q-pg-accent: {{ section.settings.accent_color }};">
+  <section class="q-page__hero">
+    {%- if section.settings.banner != blank -%}
+      {{ section.settings.banner | image_url: width: 2400 | image_tag: class: 'q-page__hero-img', loading: 'eager', sizes: '100vw', widths: '750, 1100, 1500, 1920, 2400', alt: '' }}
+    {%- endif -%}
+    <div class="q-page__hero-shade" aria-hidden="true"></div>
+    <div class="q-page__hero-inner">
+      <nav class="q-page__crumbs" aria-label="breadcrumb">
+        <a href="{{ routes.root_url }}">{{ section.settings.crumb_home }}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ page.title }}</span>
+      </nav>
+      <h1 class="q-page__title">{{ page.title }}</h1>
+    </div>
+  </section>
+
+  <section class="q-page__body">
+    <div class="q-page__rte">{{ page.content }}</div>
+    {%- if section.settings.help_heading != blank -%}
+      <aside class="q-page__help">
+        <div>
+          <h2 class="q-page__help-title">{{ section.settings.help_heading }}</h2>
+          {%- if section.settings.help_text != blank -%}<p>{{ section.settings.help_text }}</p>{%- endif -%}
+        </div>
+        {%- if section.settings.help_label != blank -%}
+          <a class="q-page__help-btn" href="{{ section.settings.help_link | default: '/pages/contact' }}">{{ section.settings.help_label }}</a>
+        {%- endif -%}
+      </aside>
+    {%- endif -%}
+  </section>
+</div>
+
+<style>
+  .q-page { background: #f7f0ea; }
+  .q-page__hero { position: relative; isolation: isolate; min-height: 300px; display: flex; align-items: center; background: #1e0509; color: #fff9f4; overflow: hidden; }
+  .q-page__hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left center; z-index: -2; }
+  .q-page__hero-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to left, rgb(30 5 9 / .88) 0%, rgb(30 5 9 / .6) 45%, rgb(30 5 9 / .15) 80%); }
+  [dir='ltr'] .q-page__hero-shade { background: linear-gradient(to right, rgb(30 5 9 / .88) 0%, rgb(30 5 9 / .6) 45%, rgb(30 5 9 / .15) 80%); }
+  .q-page__hero-inner { width: 100%; max-width: 1280px; margin: 0 auto; padding: 56px 32px; box-sizing: border-box; }
+  .q-page__crumbs { display: flex; gap: 8px; font-size: 14px; color: var(--q-pg-accent); }
+  .q-page__crumbs a { color: inherit; text-decoration: none; }
+  .q-page__crumbs a:hover { text-decoration: underline; }
+  .q-page__title { margin: 14px 0 0; font-family: var(--font-heading--family); font-weight: 600; font-size: 52px; line-height: 1.3; color: #fff9f4; }
+  .q-page__body { max-width: 760px; margin: 0 auto; padding: 72px 24px 96px; box-sizing: border-box; }
+  .q-page__rte { font-size: 18px; line-height: 1.9; color: #2e1d19; }
+  .q-page__rte > :first-child { margin-top: 0; }
+  .q-page__rte h2 { position: relative; margin: 48px 0 14px; padding-inline-start: 30px; font-family: var(--font-heading--family); font-weight: 600; font-size: 26px; line-height: 1.4; color: var(--q-pg-main); }
+  .q-page__rte h2::before { content: ''; position: absolute; inset-inline-start: 0; top: .38em; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset -5px 0 0 0 var(--q-pg-accent); background: transparent; }
+  [dir='rtl'] .q-page__rte h2::before { box-shadow: inset 5px 0 0 0 var(--q-pg-accent); }
+  .q-page__rte p { margin: 0 0 14px; }
+  .q-page__rte ul, .q-page__rte ol { margin: 0 0 14px; padding-inline-start: 24px; }
+  .q-page__rte li { margin-bottom: 8px; }
+  .q-page__rte li::marker { color: var(--q-pg-main); font-weight: 600; }
+  .q-page__rte a { color: var(--q-pg-main); }
+  .q-page__help { margin-top: 56px; padding: 28px 32px; display: flex; align-items: center; justify-content: space-between; gap: 24px; background: #2a080e; color: #f3e6da; }
+  .q-page__help-title { margin: 0 0 4px; font-family: var(--font-heading--family); font-weight: 600; font-size: 22px; color: var(--q-pg-accent); }
+  .q-page__help p { margin: 0; font-size: 16px; line-height: 1.7; }
+  .q-page__help-btn { flex: none; min-height: 50px; padding: 0 26px; display: inline-flex; align-items: center; background: var(--q-pg-accent); color: #2a080e; font-weight: 600; font-size: 16px; text-decoration: none; border-radius: 3px; transition: background-color .2s; }
+  .q-page__help-btn:hover { background: #f0d2a6; }
+  .q-page__help-btn:focus-visible { outline: 2px solid var(--q-pg-accent); outline-offset: 3px; }
+  @media (max-width: 749px) {
+    .q-page__hero { min-height: 220px; }
+    .q-page__hero-inner { padding: 40px 20px; }
+    .q-page__title { font-size: 34px; }
+    .q-page__body { padding: 48px 20px 72px; }
+    .q-page__rte { font-size: 16px; }
+    .q-page__rte h2 { font-size: 22px; margin-top: 36px; }
+    .q-page__help { flex-direction: column; align-items: flex-start; padding: 24px 22px; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Qamra page",
+  "settings": [
+    { "type": "image_picker", "id": "banner", "label": "Banner image" },
+    { "type": "text", "id": "crumb_home", "label": "Breadcrumb: home", "default": "الرئيسية" },
+    { "type": "header", "content": "Help box" },
+    { "type": "text", "id": "help_heading", "label": "Heading", "default": "عندك سؤال؟" },
+    { "type": "text", "id": "help_text", "label": "Text", "default": "فريقنا يرد عليك يوميًا من 10 صباحًا إلى 7 مساءً." },
+    { "type": "text", "id": "help_label", "label": "Button label", "default": "تواصل معنا" },
+    { "type": "url", "id": "help_link", "label": "Button link" },
+    { "type": "color", "id": "main_color", "label": "Main color", "default": "#6E1420" },
+    { "type": "color", "id": "accent_color", "label": "Accent color", "default": "#E3BD86" }
+  ],
+  "presets": [{ "name": "Qamra page" }]
+}
+{% endschema %}

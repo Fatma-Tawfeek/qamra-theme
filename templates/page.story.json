@@ -1,0 +1,69 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "qamra-story",
+      "blocks": {
+        "ch1": {
+          "type": "chapter",
+          "settings": {
+            "image": "shopify://shop_images/Shafaq_Perfume_with_Roses_and_Berries.png",
+            "label": "الشفق",
+            "title": "بدأنا من أول الليل",
+            "text": "<p>في الساعة التي يتلوّن فيها الأفق بالورد والعنبر، وُلدت فكرة قَمرا: عطور تُلبس في المساء، وتبقى معك حتى آخر السهرة.</p>"
+          }
+        },
+        "ch2": {
+          "type": "chapter",
+          "settings": {
+            "image": "shopify://shop_images/Arabesque_Oud_Burner_in_Amber_Smoke.png",
+            "label": "السَّمَر",
+            "title": "مكوّنات نعرفها جيدًا",
+            "text": "<p>نختار العود والعنبر والمسك والورد الطائفي، مكوّنات عرفتها مجالسنا منذ زمن، ونمزجها بلمسة معاصرة تناسب يومك.</p>"
+          }
+        },
+        "ch3": {
+          "type": "chapter",
+          "settings": {
+            "image": "shopify://shop_images/Badr_Perfume_Under_a_Golden_Moon.png",
+            "label": "البدر",
+            "title": "لكل ليلة عطرها",
+            "text": "<p>ستة عطور، لكل واحد منها ليلة وحكاية. من بدر الدافئ إلى ليلة عود العميق، اختر ما يشبهك، أو اجمعها في بوكس واحد لمن تحب.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "ch1",
+        "ch2",
+        "ch3"
+      ],
+      "settings": {
+        "hero_image": "shopify://shop_images/hero.jpg",
+        "heading": "قصة قَمرا",
+        "subheading": "عطور عربية وُلدت من ليالي القمر، من أول الشفق إلى اكتمال البدر.",
+        "intro": "نؤمن أن العطر ذاكرة. رائحة تعيدك إلى ليلة بعينها، ومجلس بعينه، وشخص بعينه. لهذا صنعنا قَمرا.",
+        "quote": "العطر الجميل لا يُرى، لكنه يُذكر طويلًا.",
+        "quote_by": "— من دفتر قَمرا",
+        "cta_heading": "اختر ليلتك",
+        "cta_text": "ابدأ بعلبة العينات، أو اذهب مباشرة إلى عطرك.",
+        "cta_label": "تسوّق العطور",
+        "cta_link": "shopify://collections/all",
+        "cta2_label": "اصنع بوكس هدية",
+        "cta2_link": "shopify://products/gift-box",
+        "main_color": "#6E1420",
+        "accent_color": "#E3BD86"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

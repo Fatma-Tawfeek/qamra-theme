@@ -28,6 +28,7 @@
 
     {{ content_for_header }}
     {% render 'qamra-fonts' %}
+    {%- if request.page_type == 'policy' -%}{% render 'qamra-policy' %}{%- endif -%}
   </head>
 
   <body class="page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">

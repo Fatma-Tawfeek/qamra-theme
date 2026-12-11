@@ -227,11 +227,24 @@
         "background_color": "#3C0D15",
         "accent_color": "#E3BD86"
       }
+    },
+    "qamra_cart": {
+      "type": "qamra-cart-drawer",
+      "settings": {
+        "moon_image": "shopify://shop_images/newsletter-moon.jpg",
+        "upsells": [
+          "samples-box",
+          "badr",
+          "laylat-oud",
+          "warda"
+        ]
+      }
     }
   },
   "order": [
     "qamra_footer",
     "footer_m9NzUG",
-    "footer_utilities_jLGE8U"
+    "footer_utilities_jLGE8U",
+    "qamra_cart"
   ]
 }

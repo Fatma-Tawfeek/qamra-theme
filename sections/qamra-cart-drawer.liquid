@@ -1,0 +1,349 @@
+{%- liquid
+  assign s = section.settings
+  assign threshold = s.threshold | times: 100
+  assign total = cart.total_price
+  assign f = total | times: 1.0 | divided_by: threshold
+  if f > 1
+    assign f = 1
+  endif
+  assign rx = f | times: 2 | minus: 1 | abs | times: 32
+  if rx < 0.01
+    assign rx = 0.01
+  endif
+  assign sweep = 0
+  if f > 0.5
+    assign sweep = 1
+  endif
+  assign glow = f | times: f | times: 30 | round
+  assign remaining = threshold | minus: total
+-%}
+<div class="q-cart" id="q-cart" data-open="false" style="--q-cart-main: {{ s.main_color }}; --q-cart-accent: {{ s.accent_color }};">
+  <div class="q-cart__overlay" data-qcart-close></div>
+  <aside class="q-cart__panel" role="dialog" aria-modal="true" aria-label="{{ s.heading | escape }}" tabindex="-1">
+    <div data-qcart-inner>
+      <header class="q-cart__head">
+        <h2 class="q-cart__title">{{ s.heading }} <span class="q-cart__count">({{ cart.item_count }})</span></h2>
+        <button type="button" class="q-cart__icon-btn" data-qcart-close aria-label="{{ s.close_label | escape }}">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+
+      {%- if cart.item_count > 0 -%}
+        <div class="q-cart__moon-bar" aria-live="polite">
+          <span class="q-cart__moon" aria-hidden="true" style="box-shadow: 0 0 {{ glow }}px rgb(227 150 80 / .65);">
+            <svg viewBox="0 0 64 64" width="64" height="64">
+              <defs><clipPath id="q-cart-clip"><path d="M32 0A32 32 0 0 1 32 64A{{ rx | round: 2 }} 32 0 0 {{ sweep }} 32 0Z"/></clipPath></defs>
+              <circle cx="32" cy="32" r="32" fill="#4A1620"/>
+              {%- if s.moon_image != blank -%}
+                <image href="{{ s.moon_image | image_url: width: 160 }}" x="0" y="0" width="64" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#q-cart-clip)"/>
+              {%- else -%}
+                <circle cx="32" cy="32" r="32" fill="#E9C48C" clip-path="url(#q-cart-clip)"/>
+              {%- endif -%}
+            </svg>
+          </span>
+          <p class="q-cart__moon-text">
+            {%- if remaining > 0 -%}
+              {{ s.progress_text | replace: '[amount]', remaining | money_without_trailing_zeros }}
+              <span>{{ s.progress_sub }}</span>
+            {%- else -%}
+              {{ s.done_text }}
+              <span>{{ s.done_sub }}</span>
+            {%- endif -%}
+          </p>
+        </div>
+      {%- endif -%}
+
+      <div class="q-cart__body">
+        {%- if cart.item_count > 0 -%}
+          <ul class="q-cart__items">
+            {%- for item in cart.items -%}
+              <li class="q-cart__item">
+                <a href="{{ item.url }}" class="q-cart__thumb" tabindex="-1" aria-hidden="true">
+                  {%- if item.image -%}{{ item.image | image_url: width: 200 | image_tag: loading: 'lazy', alt: '' }}{%- endif -%}
+                </a>
+                <div class="q-cart__item-main">
+                  <div class="q-cart__item-top">
+                    <div>
+                      <h3 class="q-cart__item-title"><a href="{{ item.url }}">{{ item.product.title }}</a></h3>
+                      {%- unless item.product.has_only_default_variant -%}<p class="q-cart__item-meta">{{ item.variant.title }}</p>{%- endunless -%}
+                      {%- for prop in item.properties -%}
+                        {%- unless prop.last == blank or prop.first contains '_' -%}<p class="q-cart__item-meta">{{ prop.first }}: {{ prop.last }}</p>{%- endunless -%}
+                      {%- endfor -%}
+                    </div>
+                    <button type="button" class="q-cart__icon-btn" data-qcart-line="{{ forloop.index }}" data-qty="0" aria-label="{{ s.remove_label | escape }}: {{ item.product.title | escape }}">
+                      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+                    </button>
+                  </div>
+                  <div class="q-cart__item-bottom">
+                    <div class="q-cart__qty" role="group" aria-label="{{ s.qty_label | escape }}">
+                      <button type="button" data-qcart-line="{{ forloop.index }}" data-qty="{{ item.quantity | plus: 1 }}" aria-label="+">+</button>
+                      <span>{{ item.quantity }}</span>
+                      <button type="button" data-qcart-line="{{ forloop.index }}" data-qty="{{ item.quantity | minus: 1 }}" aria-label="−">−</button>
+                    </div>
+                    <span class="q-cart__line-price"><bdi>{{ item.final_line_price | money_without_trailing_zeros }}</bdi></span>
+                  </div>
+                </div>
+              </li>
+            {%- endfor -%}
+          </ul>
+
+          {%- capture ups -%}
+            {%- assign shown = 0 -%}
+            {%- for p in s.upsells -%}
+              {%- liquid
+                assign uv = p.selected_or_first_available_variant
+                for v in p.variants
+                  if s.sample_keyword != blank and v.title contains s.sample_keyword
+                    assign uv = v
+                  endif
+                endfor
+                assign in_cart = false
+                for item in cart.items
+                  if item.variant_id == uv.id
+                    assign in_cart = true
+                  endif
+                endfor
+              -%}
+              {%- if in_cart or uv.available == false or shown >= 2 -%}{%- continue -%}{%- endif -%}
+              {%- assign shown = shown | plus: 1 -%}
+              <li class="q-cart__up">
+                {%- if p.featured_image -%}{{ p.featured_image | image_url: width: 140 | image_tag: loading: 'lazy', alt: '', class: 'q-cart__up-img' }}{%- endif -%}
+                <span class="q-cart__up-text">{{ p.title }}<span>{% unless p.has_only_default_variant %}{{ uv.title }} · {% endunless %}<bdi>{{ uv.price | money_without_trailing_zeros }}</bdi></span></span>
+                <button type="button" class="q-cart__up-add" data-qcart-add="{{ uv.id }}" aria-label="{{ s.upsell_add | escape }}: {{ p.title | escape }}">{{ s.upsell_add }}</button>
+              </li>
+            {%- endfor -%}
+          {%- endcapture -%}
+          {%- if ups != blank -%}
+            <h3 class="q-cart__up-title">{{ s.upsell_heading }}</h3>
+            <ul class="q-cart__ups">{{ ups }}</ul>
+          {%- endif -%}
+
+          {%- if s.show_gift -%}
+            <div class="q-cart__gift">
+              <label class="q-cart__gift-row">
+                <input type="checkbox" data-qcart-gift {% if cart.attributes[s.gift_attribute] != blank %}checked{% endif %}>
+                <span>{{ s.gift_title }}<span>{{ s.gift_text }}</span></span>
+              </label>
+              <textarea data-qcart-gift-msg maxlength="150" rows="2" placeholder="{{ s.gift_placeholder | escape }}" aria-label="{{ s.gift_placeholder | escape }}">{{ cart.attributes[s.gift_message_attribute] }}</textarea>
+            </div>
+          {%- endif -%}
+        {%- else -%}
+          <div class="q-cart__empty">
+            <svg aria-hidden="true" width="84" height="84" viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#2B0A0D" stroke="#A97B48"/><path d="M30 4A26 26 0 0 1 30 56A34 34 0 0 0 30 4Z" fill="#E9C48C"/></svg>
+            <h3>{{ s.empty_heading }}</h3>
+            <p>{{ s.empty_text }}</p>
+            <a href="{{ routes.all_products_collection_url }}" class="q-cart__btn">{{ s.empty_button }}</a>
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- if cart.item_count > 0 -%}
+        <footer class="q-cart__foot">
+          <div class="q-cart__total"><span>{{ s.total_label }} <span>{{ s.tax_note }}</span></span><strong><bdi>{{ cart.total_price | money_without_trailing_zeros }}</bdi></strong></div>
+          <a href="/checkout" class="q-cart__btn">{{ s.checkout_label }}</a>
+          {%- if s.payment_note != blank -%}<p class="q-cart__pay">{{ s.payment_note }}</p>{%- endif -%}
+        </footer>
+      {%- endif -%}
+    </div>
+  </aside>
+</div>
+
+<script>
+  (() => {
+    if (window.qamraCart) return;
+    const SECTION = {{ section.id | json }};
+    const root = () => document.getElementById('q-cart');
+    let lastFocus = null;
+    const open = () => {
+      const r = root(); if (!r) return;
+      lastFocus = document.activeElement;
+      r.dataset.open = 'true';
+      document.documentElement.style.overflow = 'hidden';
+      requestAnimationFrame(() => r.querySelector('.q-cart__panel').focus());
+    };
+    const close = () => {
+      const r = root(); if (!r) return;
+      r.dataset.open = 'false';
+      document.documentElement.style.overflow = '';
+      if (lastFocus) lastFocus.focus();
+    };
+    const render = (html) => {
+      if (!html) return;
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const fresh = doc.querySelector('[data-qcart-inner]');
+      const cur = root() && root().querySelector('[data-qcart-inner]');
+      if (fresh && cur) cur.replaceWith(fresh);
+      const count = (doc.querySelector('.q-cart__count') || {}).textContent || '';
+      const n = parseInt(count.replace(/\D/g, ''), 10) || 0;
+      document.querySelectorAll('.cart-bubble').forEach((b) => b.classList.toggle('visually-hidden', n === 0));
+      document.querySelectorAll('.cart-bubble__text-count').forEach((c) => { c.textContent = n || ''; c.classList.toggle('hidden', n === 0); });
+    };
+    const post = async (url, body) => {
+      const r = root(); if (r) r.setAttribute('aria-busy', 'true');
+      try {
+        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...body, sections: SECTION }) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.description || data.message || 'error');
+        render(data.sections ? data.sections[SECTION] : null);
+        return data;
+      } finally { if (r) r.removeAttribute('aria-busy'); }
+    };
+    document.addEventListener('submit', async (e) => {
+      const form = e.target;
+      if (!(form instanceof HTMLFormElement) || !/\/cart\/add/.test(form.action) || form.dataset.qcartSkip !== undefined) return;
+      e.preventDefault();
+      const btn = form.querySelector('[type="submit"]'); if (btn) btn.disabled = true;
+      try {
+        const fd = new FormData(form); fd.append('sections', SECTION);
+        const res = await fetch(window.Shopify && Shopify.routes ? Shopify.routes.root + 'cart/add.js' : '/cart/add.js', { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+        const data = await res.json();
+        if (!res.ok) { alert(data.description || data.message); return; }
+        render(data.sections ? data.sections[SECTION] : null);
+        open();
+      } catch (err) { form.submit(); }
+      finally { if (btn) btn.disabled = false; }
+    });
+    document.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-qcart-close], [data-qcart-line], [data-qcart-add]');
+      if (!t) return;
+
+      if (t.hasAttribute('data-qcart-close')) { close(); return; }
+      if (t.hasAttribute('data-qcart-line')) { post('/cart/change.js', { line: Number(t.dataset.qcartLine), quantity: Math.max(0, Number(t.dataset.qty)) }); return; }
+      if (t.hasAttribute('data-qcart-add')) { post('/cart/add.js', { items: [{ id: Number(t.dataset.qcartAdd), quantity: 1 }] }); }
+    });
+    window.addEventListener('click', (e) => {
+      const h = e.target.closest('[data-testid="cart-drawer-trigger"], a.action__cart');
+      if (!h) return;
+      e.preventDefault(); e.stopImmediatePropagation(); open();
+    }, true);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && root() && root().dataset.open === 'true') close(); });
+    document.addEventListener('change', (e) => {
+      if (e.target.matches('[data-qcart-gift]')) {
+        post('/cart/update.js', { attributes: { {{ s.gift_attribute | json }}: e.target.checked ? {{ s.gift_value | json }} : '' } });
+      }
+    });
+    document.addEventListener('focusout', (e) => {
+      if (e.target.matches('[data-qcart-gift-msg]')) {
+        fetch('/cart/update.js', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ attributes: { {{ s.gift_message_attribute | json }}: e.target.value } }) });
+      }
+    });
+    window.qamraCart = { open, close };
+  })();
+</script>
+
+<style>
+  .q-cart { position: fixed; inset: 0; z-index: 1000; pointer-events: none; }
+  .q-cart__overlay { position: absolute; inset: 0; background: rgb(30 5 9 / .55); opacity: 0; transition: opacity .3s; }
+  .q-cart__panel {
+    position: absolute; top: 0; bottom: 0; inset-inline-end: 0; width: min(480px, 100%);
+    display: flex; flex-direction: column; background: #f7f0ea; color: #261815;
+    transform: translateX(-100%); transition: transform .35s cubic-bezier(.4,0,.2,1); outline: none;
+  }
+  [dir='ltr'] .q-cart__panel { transform: translateX(100%); }
+  .q-cart[data-open='true'] { pointer-events: auto; }
+  .q-cart[data-open='true'] .q-cart__overlay { opacity: 1; }
+  .q-cart[data-open='true'] .q-cart__panel { transform: none; }
+  .q-cart[aria-busy] .q-cart__body { opacity: .6; pointer-events: none; }
+  [data-qcart-inner] { display: flex; flex-direction: column; height: 100%; }
+  .q-cart__head { flex: none; padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; }
+  .q-cart__title { margin: 0; font-family: var(--font-heading--family); font-weight: 600; font-size: 24px; line-height: 1.5; color: var(--q-cart-main); }
+  .q-cart__count { font-family: var(--font-body--family); font-size: 16px; font-weight: 400; color: #5a443d; }
+  .q-cart__icon-btn { flex: none; width: 44px; height: 44px; margin: -6px -10px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--q-cart-main); cursor: pointer; border-radius: 3px; }
+  .q-cart__moon-bar { flex: none; display: flex; align-items: center; gap: 18px; padding: 14px 28px; background: #2a080e; color: #fff9f4; }
+  .q-cart__moon { flex: none; width: 64px; height: 64px; border-radius: 50%; transition: box-shadow .5s; }
+  .q-cart__moon svg { display: block; border-radius: 50%; }
+  .q-cart__moon-text { margin: 0; font-family: var(--font-heading--family); font-weight: 600; font-size: 18px; line-height: 1.6; }
+  .q-cart__moon-text span { display: block; font-family: var(--font-body--family); font-size: 15px; font-weight: 400; color: var(--q-cart-accent); }
+  .q-cart__body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 28px 20px; transition: opacity .2s; }
+  .q-cart__items { list-style: none; margin: 0; padding: 0; }
+  .q-cart__item { display: flex; gap: 16px; padding: 18px 0; border-bottom: 1px solid #dfc8b6; }
+  .q-cart__thumb { flex: none; width: 88px; height: 110px; border-radius: 3px; overflow: hidden; background: #2a080e; }
+  .q-cart__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .q-cart__item-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .q-cart__item-top { display: flex; justify-content: space-between; gap: 8px; }
+  .q-cart__item-title { margin: 0; font-family: var(--font-heading--family); font-weight: 600; font-size: 18px; line-height: 1.5; }
+  .q-cart__item-title a { color: var(--q-cart-main); text-decoration: none; }
+  .q-cart__item-meta { margin: 0; font-size: 14px; line-height: 1.6; color: #5a443d; }
+  .q-cart__item-bottom { margin-top: auto; padding-top: 10px; display: flex; align-items: center; justify-content: space-between; }
+  .q-cart__qty { display: flex; align-items: center; border: 1px solid #b98f74; border-radius: 3px; }
+  .q-cart__qty button { width: 40px; height: 42px; padding: 0; border: 0; background: none; color: var(--q-cart-main); font-size: 20px; cursor: pointer; }
+  .q-cart__qty span { min-width: 24px; text-align: center; font-weight: 600; }
+  .q-cart__line-price { font-size: 17px; font-weight: 600; }
+  .q-cart__up-title { margin: 20px 0 10px; font-family: var(--font-heading--family); font-weight: 600; font-size: 17px; color: var(--q-cart-main); }
+  .q-cart__ups { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .q-cart__up { display: flex; align-items: center; gap: 14px; padding: 10px; background: #fff; border-radius: 4px; }
+  .q-cart__up-img { flex: none; width: 56px; height: 66px; object-fit: cover; border-radius: 3px; }
+  .q-cart__up-text { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; line-height: 1.5; color: var(--q-cart-main); }
+  .q-cart__up-text > span { display: block; font-size: 14px; font-weight: 400; color: #5a443d; }
+  .q-cart__up-add { flex: none; min-height: 44px; padding: 0 20px; border: 1px solid var(--q-cart-main); border-radius: 3px; background: none; color: var(--q-cart-main); font: 600 16px var(--font-body--family); cursor: pointer; transition: background-color .2s, color .2s; }
+  .q-cart__up-add:hover { background: var(--q-cart-main); color: #fff9f4; }
+  .q-cart__gift { margin-top: 20px; padding: 14px 16px; border: 1px solid #d9bfac; border-radius: 4px; }
+  .q-cart__gift-row { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .q-cart__gift-row input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--q-cart-main); }
+  .q-cart__gift-row > span { flex: 1; font-size: 16px; font-weight: 600; color: var(--q-cart-main); }
+  .q-cart__gift-row > span span { display: block; font-size: 14px; font-weight: 400; color: #5a443d; }
+  .q-cart__gift textarea { display: none; width: 100%; box-sizing: border-box; margin-top: 12px; padding: 10px 12px; border: 1px solid #b98f74; border-radius: 3px; background: #fff; color: #261815; font: 400 15px/1.6 var(--font-body--family); resize: none; }
+  .q-cart__gift:has(input:checked) textarea { display: block; }
+  .q-cart__empty { display: flex; flex-direction: column; align-items: center; padding: 72px 0; text-align: center; }
+  .q-cart__empty h3 { margin: 24px 0 0; font-family: var(--font-heading--family); font-weight: 600; font-size: 22px; color: var(--q-cart-main); }
+  .q-cart__empty p { margin: 6px 0 24px; font-size: 16px; line-height: 1.8; color: #5a443d; }
+  .q-cart__btn { min-height: 56px; padding: 0 34px; display: flex; align-items: center; justify-content: center; border-radius: 3px; background: var(--q-cart-main); color: #fff9f4; font-size: 17px; font-weight: 600; text-decoration: none; transition: background-color .2s; }
+  .q-cart__btn:hover { background: #3c0d15; color: #fff9f4; }
+  .q-cart__foot { flex: none; padding: 16px 28px 22px; border-top: 1px solid #dfc8b6; }
+  .q-cart__total { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; font-size: 17px; font-weight: 600; }
+  .q-cart__total span span { font-size: 14px; font-weight: 400; color: #5a443d; }
+  .q-cart__total strong { font-size: 24px; }
+  .q-cart__pay { margin: 10px 0 0; text-align: center; font-size: 14px; line-height: 1.6; color: #5a443d; }
+  .q-cart button:focus-visible, .q-cart a:focus-visible, .q-cart textarea:focus-visible, .q-cart input:focus-visible { outline: 2px solid #b9803f; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .q-cart__panel, .q-cart__overlay { transition: none; } }
+  @media (max-width: 749px) {
+    .q-cart__head, .q-cart__moon-bar { padding-inline: 20px; }
+    .q-cart__body { padding-inline: 20px; }
+    .q-cart__foot { padding: 14px 20px 18px; }
+    .q-cart__moon-text { font-size: 17px; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Qamra cart drawer",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "سلتك" },
+    { "type": "range", "id": "threshold", "label": "Free shipping from", "min": 50, "max": 1000, "step": 10, "default": 300 },
+    { "type": "image_picker", "id": "moon_image", "label": "Moon image" },
+    { "type": "text", "id": "progress_text", "label": "Progress text", "default": "باقي [amount] ويكتمل القمر", "info": "[amount] is replaced by the remaining amount" },
+    { "type": "text", "id": "progress_sub", "label": "Progress subtext", "default": "وعندها التوصيل علينا" },
+    { "type": "text", "id": "done_text", "label": "Full moon text", "default": "اكتمل القمر" },
+    { "type": "text", "id": "done_sub", "label": "Full moon subtext", "default": "التوصيل علينا" },
+    { "type": "header", "content": "Upsells" },
+    { "type": "text", "id": "upsell_heading", "label": "Heading", "default": "أكمل ليلتك" },
+    { "type": "product_list", "id": "upsells", "label": "Products", "limit": 6 },
+    { "type": "text", "id": "sample_keyword", "label": "Prefer the variant whose name contains", "default": "عينة" },
+    { "type": "text", "id": "upsell_add", "label": "Add button", "default": "أضف" },
+    { "type": "header", "content": "Gift wrap" },
+    { "type": "checkbox", "id": "show_gift", "label": "Show gift wrap", "default": true },
+    { "type": "text", "id": "gift_title", "label": "Title", "default": "غلّفها كهدية" },
+    { "type": "text", "id": "gift_text", "label": "Text", "default": "مع بطاقة برسالتك، مجانًا" },
+    { "type": "text", "id": "gift_placeholder", "label": "Message placeholder", "default": "اكتب رسالتك هنا" },
+    { "type": "text", "id": "gift_attribute", "label": "Order attribute", "default": "تغليف الطلب كهدية" },
+    { "type": "text", "id": "gift_value", "label": "Order attribute value", "default": "نعم" },
+    { "type": "text", "id": "gift_message_attribute", "label": "Message attribute", "default": "رسالة الهدية" },
+    { "type": "header", "content": "Footer" },
+    { "type": "text", "id": "total_label", "label": "Total label", "default": "المجموع" },
+    { "type": "text", "id": "tax_note", "label": "Tax note", "default": "شامل الضريبة" },
+    { "type": "text", "id": "checkout_label", "label": "Checkout button", "default": "إتمام الطلب" },
+    { "type": "text", "id": "payment_note", "label": "Payment note" },
+    { "type": "header", "content": "Empty cart" },
+    { "type": "text", "id": "empty_heading", "label": "Heading", "default": "سلتك تنتظر أول عطر" },
+    { "type": "text", "id": "empty_text", "label": "Text", "default": "ابدأ بالرائحة التي تشبه ليلتك." },
+    { "type": "text", "id": "empty_button", "label": "Button", "default": "اكتشف العطور" },
+    { "type": "header", "content": "Labels" },
+    { "type": "text", "id": "close_label", "label": "Close (screen readers)", "default": "إغلاق السلة" },
+    { "type": "text", "id": "remove_label", "label": "Remove (screen readers)", "default": "احذف" },
+    { "type": "text", "id": "qty_label", "label": "Quantity (screen readers)", "default": "الكمية" },
+    { "type": "color", "id": "main_color", "label": "Main color", "default": "#6E1420" },
+    { "type": "color", "id": "accent_color", "label": "Accent color", "default": "#E3BD86" }
+  ]
+}
+{% endschema %}

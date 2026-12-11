@@ -1,0 +1,99 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "qamra-gift-builder",
+      "settings": {
+        "heading": "اصنع بوكس الهدية",
+        "text": "ثلاثة عطور بحجم 50 مل، ورسالة بكلماتك. والتغليف علينا.",
+        "only_type": "عطر",
+        "count": 3,
+        "lid_logo": "shopify://shop_images/qamra-header-cream.svg",
+        "step1_title": "اختر ثلاثة عطور",
+        "left_many": "بقي [n] عطور",
+        "left_one": "بقي عطر واحد",
+        "left_done": "اكتمل البوكس",
+        "perfume_property": "العطر",
+        "step2_title": "اكتب رسالتك",
+        "step2_sub": "تظهر على البطاقة كما تكتبها",
+        "to_label": "إلى",
+        "to_placeholder": "اسم من تحب",
+        "from_label": "من",
+        "from_placeholder": "اسمك",
+        "msg_label": "الرسالة",
+        "msg_placeholder": "اكتب رسالتك هنا",
+        "quick_messages": "كل عام وأنت بخير\nمبارك لك\nشكرًا لأنك هنا",
+        "card_placeholder": "رسالتك هنا",
+        "total_label": "بوكس من 3 عطور",
+        "tax_note": "شامل الضريبة",
+        "waiting_label": "اختر عطورك أولًا",
+        "add_label": "أضف البوكس للسلة",
+        "note": "التوصيل مجاني، ولا نضع الفاتورة داخل البوكس.",
+        "main_color": "#6E1420",
+        "accent_color": "#E3BD86"
+      }
+    },
+    "features": {
+      "type": "qamra-features",
+      "blocks": {
+        "w1": {
+          "type": "feature",
+          "settings": {
+            "icon": "truck",
+            "title": "توصيل مجاني",
+            "text": "لكل بوكسات الهدايا"
+          }
+        },
+        "w2": {
+          "type": "feature",
+          "settings": {
+            "icon": "gift",
+            "title": "تغليف عنابي",
+            "text": "مع شريط ستان وبطاقة"
+          }
+        },
+        "w3": {
+          "type": "feature",
+          "settings": {
+            "icon": "shield",
+            "title": "من غير فاتورة",
+            "text": "السعر يبقى سرًا"
+          }
+        },
+        "w4": {
+          "type": "feature",
+          "settings": {
+            "icon": "cash",
+            "title": "الدفع عند الاستلام",
+            "text": "في كل مناطق المملكة"
+          }
+        }
+      },
+      "block_order": [
+        "w1",
+        "w2",
+        "w3",
+        "w4"
+      ],
+      "settings": {
+        "heading": "هدية تصل كما تخيلتها",
+        "text": "نجهّزها بعناية، ونرسلها إلى من تحب.",
+        "background_color": "#F7F0EA",
+        "main_color": "#6E1420",
+        "icon_color": "#E3BD86"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "features"
+  ]
+}

@@ -3,7 +3,7 @@
   if collection.handle == 'all' or collection.handle == blank
     assign is_all = true
   endif
-  assign hide_type = section.settings.hide_type | strip
+  assign hide_list = section.settings.hide_type | split: ','
   assign per_page = section.settings.per_page
 -%}
 <div class="q-coll" style="--q-coll-main: {{ section.settings.main_color }}; --q-coll-accent: {{ section.settings.accent_color }};">
@@ -34,7 +34,7 @@
       <nav class="q-coll__chips" aria-label="{{ section.settings.chips_label | escape }}">
         {%- assign all_count = 0 -%}
         {%- for p in collections.all.products -%}
-          {%- unless hide_type != blank and p.type == hide_type -%}{%- assign all_count = all_count | plus: 1 -%}{%- endunless -%}
+          {%- unless hide_list contains p.type -%}{%- assign all_count = all_count | plus: 1 -%}{%- endunless -%}
         {%- endfor -%}
         <a class="q-coll__chip" href="{{ routes.all_products_collection_url }}" {% if is_all %}aria-current="page"{% endif %}>
           {{ section.settings.all_label }} <span class="q-coll__count">{{ all_count }}</span>
@@ -64,7 +64,7 @@
     {%- paginate collection.products by per_page -%}
       <ul class="q-coll__grid" role="list">
         {%- for item in collection.products -%}
-          {%- if hide_type != blank and item.type == hide_type -%}{%- continue -%}{%- endif -%}
+          {%- if hide_list contains item.type -%}{%- continue -%}{%- endif -%}
           {%- liquid
             assign v = item.selected_or_first_available_variant
             assign notes = item.metafields.custom.top_notes.value | concat: item.metafields.custom.heart_notes.value | concat: item.metafields.custom.base_notes.value

@@ -57,7 +57,7 @@
         "sort_label": "الترتيب",
         "add_label": "أضف للسلة",
         "empty_text": "لا توجد عطور هنا حاليًا.",
-        "hide_type": "عينات",
+        "hide_type": "عينات,بوكس",
         "per_page": 24,
         "main_color": "#6E1420",
         "accent_color": "#E3BD86"

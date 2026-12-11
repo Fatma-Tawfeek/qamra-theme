@@ -176,7 +176,8 @@
         "price": "540 ريال",
         "price_note": "والتوصيل مجاني",
         "background_color": "#F7F0EA",
-        "main_color": "#6E1420"
+        "main_color": "#6E1420",
+        "button_link": "shopify://products/gift-box"
       }
     },
     "qamra_night": {

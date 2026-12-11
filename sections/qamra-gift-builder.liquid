@@ -1,0 +1,266 @@
+{%- liquid
+  assign s = section.settings
+  assign v = product.selected_or_first_available_variant
+  assign need = s.count
+  assign pool = s.collection.products | default: collections.all.products
+-%}
+<section class="q-gb" id="q-gb-{{ section.id }}" data-need="{{ need }}" style="--q-gb-main: {{ s.main_color }}; --q-gb-accent: {{ s.accent_color }}; --q-gb-slots: {{ need }};">
+  <div class="q-gb__visual">
+    <div class="q-gb__sticky">
+      <div class="q-gb__box-wrap">
+        <div class="q-gb__box" aria-hidden="true">
+          <div class="q-gb__lid">
+            {%- if s.lid_logo != blank -%}{{ s.lid_logo | image_url: width: 400 | image_tag: alt: '', class: 'q-gb__lid-logo' }}{%- else -%}<span class="q-gb__lid-name">{{ shop.name }}</span>{%- endif -%}
+          </div>
+          <div class="q-gb__tray">
+            {%- for i in (1..need) -%}
+              <div class="q-gb__slot" data-slot="{{ forloop.index0 }}">
+                <span class="q-gb__slot-arch"><span class="q-gb__slot-num">{{ i }}</span></span>
+                <span class="q-gb__slot-name"></span>
+              </div>
+            {%- endfor -%}
+          </div>
+        </div>
+      </div>
+      <div class="q-gb__card-wrap">
+        <div class="q-gb__card" aria-hidden="true">
+          <p class="q-gb__card-to">{{ s.to_label }} <span data-card="to">................</span></p>
+          <p class="q-gb__card-msg" data-card="msg">{{ s.card_placeholder }}</p>
+          <p class="q-gb__card-from">{{ s.from_label }} <span data-card="from">................</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="q-gb__form">
+    <header class="q-gb__head">
+      <h1 class="q-gb__title">{{ s.heading | default: product.title }}</h1>
+      {%- if s.text != blank -%}<p class="q-gb__sub">{{ s.text }}</p>{%- endif -%}
+    </header>
+
+    {%- form 'product', product, class: 'q-gb__steps' -%}
+      <input type="hidden" name="id" value="{{ v.id }}">
+      {%- for i in (1..need) -%}
+        <input type="hidden" name="properties[{{ s.perfume_property }} {{ i }}]" value="" data-prop="{{ forloop.index0 }}">
+      {%- endfor -%}
+
+      <fieldset class="q-gb__step q-gb__step--pick">
+        <legend class="q-gb__step-head">
+          <span class="q-gb__num" aria-hidden="true">1</span>
+          <span><span class="q-gb__step-title">{{ s.step1_title }}</span><span class="q-gb__step-sub" data-left aria-live="polite"></span></span>
+        </legend>
+        <div class="q-gb__grid">
+          {%- for p in pool -%}
+            {%- if s.only_type != blank and p.type != s.only_type -%}{%- continue -%}{%- endif -%}
+            {%- assign notes = p.metafields.custom.top_notes.value | concat: p.metafields.custom.heart_notes.value -%}
+            <button type="button" class="q-gb__pick" aria-pressed="false" data-name="{{ p.title | escape }}" data-img="{{ p.featured_image | image_url: width: 400 }}">
+              <span class="q-gb__pick-img">{%- if p.featured_image -%}{{ p.featured_image | image_url: width: 400 | image_tag: loading: 'lazy', alt: '' }}{%- endif -%}</span>
+              <span class="q-gb__check" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>
+              <span class="q-gb__pick-name">{{ p.title }}</span>
+              {%- if notes.size > 0 -%}<span class="q-gb__pick-notes">{{ notes | join: ' · ' }}</span>{%- endif -%}
+            </button>
+          {%- endfor -%}
+        </div>
+      </fieldset>
+
+      <fieldset class="q-gb__step q-gb__step--msg">
+        <legend class="q-gb__step-head">
+          <span class="q-gb__num" aria-hidden="true">2</span>
+          <span><span class="q-gb__step-title">{{ s.step2_title }}</span><span class="q-gb__step-sub">{{ s.step2_sub }}</span></span>
+        </legend>
+        <div class="q-gb__row">
+          <label class="q-gb__field"><span>{{ s.to_label }}</span><input type="text" name="properties[{{ s.to_label }}]" maxlength="40" placeholder="{{ s.to_placeholder | escape }}" data-input="to"></label>
+          <label class="q-gb__field"><span>{{ s.from_label }}</span><input type="text" name="properties[{{ s.from_label }}]" maxlength="40" placeholder="{{ s.from_placeholder | escape }}" data-input="from"></label>
+        </div>
+        <label class="q-gb__field"><span>{{ s.msg_label }}</span><textarea name="properties[{{ s.msg_label }}]" maxlength="150" rows="3" placeholder="{{ s.msg_placeholder | escape }}" data-input="msg"></textarea></label>
+        {%- if s.quick_messages != blank -%}
+          {%- assign chips = s.quick_messages | newline_to_br | split: '<br />' -%}
+          <div class="q-gb__chips">
+            {%- for c in chips -%}{%- assign c = c | strip -%}{%- if c != blank -%}<button type="button" class="q-gb__chip" data-chip="{{ c | escape }}">{{ c }}</button>{%- endif -%}{%- endfor -%}
+          </div>
+        {%- endif -%}
+      </fieldset>
+
+      <div class="q-gb__buy">
+        <div class="q-gb__total"><span>{{ s.total_label }} <span>{{ s.tax_note }}</span></span><strong><bdi>{{ v.price | money_without_trailing_zeros }}</bdi></strong></div>
+        <button type="submit" class="q-gb__add" disabled data-add data-ready="{{ s.add_label | escape }}" data-waiting="{{ s.waiting_label | escape }}">{{ s.waiting_label }}</button>
+        {%- if s.note != blank -%}<p class="q-gb__note">{{ s.note }}</p>{%- endif -%}
+      </div>
+    {%- endform -%}
+  </div>
+</section>
+
+<script>
+  (() => {
+    const root = document.getElementById('q-gb-{{ section.id }}');
+    if (!root) return;
+    const need = Number(root.dataset.need);
+    const picks = [...root.querySelectorAll('.q-gb__pick')];
+    const slots = [...root.querySelectorAll('.q-gb__slot')];
+    const props = [...root.querySelectorAll('[data-prop]')];
+    const left = root.querySelector('[data-left]');
+    const add = root.querySelector('[data-add]');
+    const L = { one: {{ s.left_one | json }}, many: {{ s.left_many | json }}, done: {{ s.left_done | json }} };
+    let chosen = [];
+    const render = () => {
+      picks.forEach((b) => {
+        const on = chosen.includes(b);
+        b.setAttribute('aria-pressed', on);
+        b.disabled = !on && chosen.length >= need;
+      });
+      slots.forEach((sl, i) => {
+        const b = chosen[i];
+        sl.querySelector('.q-gb__slot-arch').style.backgroundImage = b && b.dataset.img ? `url("${b.dataset.img}")` : '';
+        sl.classList.toggle('is-filled', !!b);
+        sl.querySelector('.q-gb__slot-name').textContent = b ? b.dataset.name : '';
+        props[i].value = b ? b.dataset.name : '';
+      });
+      const r = need - chosen.length;
+      left.textContent = r === 0 ? L.done : r === 1 ? L.one : L.many.replace('[n]', r);
+      add.disabled = r !== 0;
+      add.textContent = r === 0 ? add.dataset.ready : add.dataset.waiting;
+    };
+    picks.forEach((b) => b.addEventListener('click', () => {
+      chosen = chosen.includes(b) ? chosen.filter((x) => x !== b) : chosen.length < need ? [...chosen, b] : chosen;
+      render();
+    }));
+    const card = { to: root.querySelector('[data-card="to"]'), from: root.querySelector('[data-card="from"]'), msg: root.querySelector('[data-card="msg"]') };
+    const defaults = { to: card.to.textContent, from: card.from.textContent, msg: card.msg.textContent };
+    root.querySelectorAll('[data-input]').forEach((el) => el.addEventListener('input', () => {
+      const k = el.dataset.input; card[k].textContent = el.value.trim() || defaults[k];
+    }));
+    const msg = root.querySelector('[data-input="msg"]');
+    root.querySelectorAll('[data-chip]').forEach((c) => c.addEventListener('click', () => {
+      msg.value = c.dataset.chip; msg.dispatchEvent(new Event('input'));
+    }));
+    root.querySelector('form').addEventListener('submit', (e) => { if (chosen.length !== need) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+    render();
+  })();
+</script>
+
+<style>
+  .q-gb { display: grid; grid-template-columns: 1fr 1fr; background: #f7f0ea; }
+  .q-gb__visual { background: #1e0509; }
+  .q-gb__sticky { position: sticky; top: 24px; padding: 64px 56px; display: flex; flex-direction: column; align-items: center; gap: 36px; }
+  .q-gb__box-wrap, .q-gb__card-wrap { width: 100%; display: flex; justify-content: center; }
+  .q-gb__box { width: 100%; max-width: 570px; border: 1px solid #a97b48; background: #6e1420; box-shadow: 0 30px 80px rgb(0 0 0 / .45); }
+  .q-gb__lid { height: 176px; display: flex; align-items: center; justify-content: center; background: #5a121c; border-bottom: 1px solid #a97b48; }
+  .q-gb__lid-logo { width: 120px; height: auto; display: block; }
+  .q-gb__lid-name { font-family: var(--font-heading--family); font-size: 48px; color: var(--q-gb-accent); }
+  .q-gb__tray { margin: 20px; padding: 22px 18px 16px; display: grid; grid-template-columns: repeat(var(--q-gb-slots, 3), minmax(0, 1fr)); gap: 16px; background: #2a080e; }
+  .q-gb__slot { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; }
+  .q-gb__slot-arch {
+    position: relative; width: 100%; aspect-ratio: 3 / 5; display: flex; align-items: center; justify-content: center;
+    background: #1e0509 center 70% / cover no-repeat;
+    clip-path: polygon(0 100%,0% 36%,2.11% 28.68%,5.59% 24.43%,10.43% 20.53%,16.38% 16.88%,23.18% 13.33%,30.57% 9.77%,38.31% 6.07%,46.13% 2.11%,50% 0%,53.87% 2.11%,61.69% 6.07%,69.43% 9.77%,76.82% 13.33%,83.62% 16.88%,89.57% 20.53%,94.41% 24.43%,97.89% 28.68%,100% 36%,100% 100%);
+  }
+  .q-gb__slot-num { font-family: var(--font-heading--family); font-size: 30px; color: #a97b48; }
+  .q-gb__slot.is-filled .q-gb__slot-num { display: none; }
+  .q-gb__slot-name { min-height: 1.6em; font-size: 15px; font-weight: 600; color: var(--q-gb-accent); text-align: center; }
+  .q-gb__card { width: 100%; max-width: 500px; box-sizing: border-box; padding: 26px 32px; background: #fbf4ec; outline: 1px solid #d9b27c; outline-offset: -9px; box-shadow: 0 12px 40px rgb(0 0 0 / .35); color: var(--q-gb-main); }
+  .q-gb__card p { margin: 0; }
+  .q-gb__card-to, .q-gb__card-from { font-size: 17px; }
+  .q-gb__card-msg { margin: 20px 0 !important; min-height: 2.6em; text-align: center; font-family: var(--font-heading--family); font-size: 26px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .q-gb__card-from { text-align: end; }
+  .q-gb__form { padding: 64px 88px 64px 72px; box-sizing: border-box; max-width: 720px; width: 100%; justify-self: start; }
+  [dir='ltr'] .q-gb__form { padding: 64px 72px 64px 88px; }
+  .q-gb__title { margin: 0; font-family: var(--font-heading--family); font-weight: 600; font-size: 46px; line-height: 1.35; color: var(--q-gb-main); }
+  .q-gb__sub { margin: 8px 0 0; font-size: 17px; line-height: 1.8; color: #4a342d; }
+  .q-gb__step { border: 0; margin: 40px 0 0; padding: 0; min-width: 0; }
+  .q-gb__step-head { padding: 0; margin-bottom: 18px; display: flex; align-items: center; gap: 14px; }
+  .q-gb__num {
+    flex: none; width: 38px; height: 48px; padding-top: 8px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+    background: var(--q-gb-main); color: #fff9f4; font-family: var(--font-heading--family); font-size: 17px;
+    clip-path: polygon(0 100%,0% 36%,10.43% 20.53%,23.18% 13.33%,38.31% 6.07%,50% 0%,61.69% 6.07%,76.82% 13.33%,89.57% 20.53%,100% 36%,100% 100%);
+  }
+  .q-gb__step-title { display: block; font-family: var(--font-heading--family); font-weight: 600; font-size: 22px; line-height: 1.4; color: var(--q-gb-main); }
+  .q-gb__step-sub { display: block; font-size: 15px; color: #5a443d; }
+  .q-gb__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .q-gb__pick { position: relative; padding: 0; display: flex; flex-direction: column; border: 1px solid #dfc8b6; border-radius: 4px; background: #fff; overflow: hidden; cursor: pointer; text-align: center; font: inherit; color: inherit; transition: border-color .2s, box-shadow .2s, opacity .2s; }
+  .q-gb__pick:hover:not(:disabled) { border-color: #b98f74; }
+  .q-gb__pick[aria-pressed='true'] { border: 2px solid var(--q-gb-main); box-shadow: 0 0 0 1px var(--q-gb-main); }
+  .q-gb__pick:disabled { opacity: .45; cursor: not-allowed; }
+  .q-gb__pick:focus-visible { outline: 2px solid var(--q-gb-main); outline-offset: 3px; }
+  .q-gb__pick-img { display: block; aspect-ratio: 9 / 10; background: #2a080e; overflow: hidden; }
+  .q-gb__pick-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .q-gb__check { position: absolute; top: 10px; inset-inline-end: 10px; width: 30px; height: 30px; border-radius: 50%; display: none; align-items: center; justify-content: center; background: var(--q-gb-accent); color: #3c0d15; }
+  .q-gb__pick[aria-pressed='true'] .q-gb__check { display: flex; }
+  .q-gb__pick-name { margin-top: 12px; padding: 0 8px; font-family: var(--font-heading--family); font-weight: 600; font-size: 18px; color: var(--q-gb-main); }
+  .q-gb__pick-notes { padding: 2px 8px 14px; font-size: 13px; color: #5a443d; }
+  .q-gb__row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .q-gb__field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; font-size: 15px; font-weight: 600; color: #261815; }
+  .q-gb input[type='text'], .q-gb textarea { width: 100%; box-sizing: border-box; min-height: 52px; padding: 12px 14px; border: 1px solid #b98f74; border-radius: 3px; background: #fff; font: 400 16px/1.6 var(--font-body--family); color: #261815; resize: vertical; }
+  .q-gb input[type='text']:focus-visible, .q-gb textarea:focus-visible { outline: 2px solid var(--q-gb-main); outline-offset: 1px; }
+  .q-gb__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .q-gb__chip { min-height: 42px; padding: 0 16px; border: 1px solid #b98f74; border-radius: 3px; background: #fffaf6; color: var(--q-gb-main); font: 600 15px var(--font-body--family); cursor: pointer; }
+  .q-gb__chip:hover { border-color: var(--q-gb-main); }
+  .q-gb__buy { margin-top: 32px; padding-top: 26px; border-top: 1px solid #dfc8b6; }
+  .q-gb__total { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; font-size: 17px; font-weight: 600; }
+  .q-gb__total span span { font-size: 14px; font-weight: 400; color: #5a443d; }
+  .q-gb__total strong { font-size: 30px; }
+  .q-gb__add { width: 100%; min-height: 58px; border: 0; border-radius: 3px; background: var(--q-gb-main); color: #fff9f4; font: 600 18px var(--font-body--family); cursor: pointer; transition: background-color .2s; }
+  .q-gb__add:hover:not(:disabled) { background: #3c0d15; }
+  .q-gb__add:disabled { background: #e3d0c1; color: #5a443d; cursor: not-allowed; }
+  .q-gb__add:focus-visible { outline: 2px solid var(--q-gb-main); outline-offset: 3px; }
+  .q-gb__note { margin: 12px 0 0; text-align: center; font-size: 14px; color: #5a443d; }
+  @media (prefers-reduced-motion: reduce) { .q-gb__pick { transition: none; } }
+  @media (max-width: 989px) {
+    .q-gb { display: flex; flex-direction: column; }
+    .q-gb__visual, .q-gb__form, .q-gb__sticky, .q-gb__steps { display: contents; }
+    .q-gb__head { order: 1; padding: 32px 20px 24px; }
+    .q-gb__box-wrap { order: 2; padding: 28px 20px; box-sizing: border-box; background: #1e0509; }
+    .q-gb__step--pick { order: 3; margin: 32px 20px 0; padding: 0 0 8px; }
+    .q-gb__step--msg { order: 4; margin: 28px 20px 0; padding: 0 0 32px; }
+    .q-gb__card-wrap { order: 5; padding: 28px 20px; box-sizing: border-box; background: #1e0509; }
+    .q-gb__buy { order: 6; margin: 0; padding: 26px 20px 48px; border: 0; }
+    .q-gb__lid { height: 110px; }
+    .q-gb__lid-logo { width: 84px; }
+    .q-gb__tray { margin: 12px; padding: 14px 10px 10px; gap: 10px; }
+    .q-gb__title { font-size: 30px; }
+    .q-gb__sub { font-size: 15px; }
+    .q-gb__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .q-gb__card { padding: 22px 24px; }
+    .q-gb__card-msg { font-size: 22px; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Qamra gift builder",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "اصنع بوكس الهدية" },
+    { "type": "text", "id": "text", "label": "Text", "default": "ثلاثة عطور بحجم 50 مل، ورسالة بكلماتك. والتغليف علينا." },
+    { "type": "collection", "id": "collection", "label": "Perfumes collection", "info": "Uses all products if empty" },
+    { "type": "text", "id": "only_type", "label": "Only show product type", "default": "عطر" },
+    { "type": "range", "id": "count", "label": "Perfumes per box", "min": 2, "max": 4, "step": 1, "default": 3 },
+    { "type": "image_picker", "id": "lid_logo", "label": "Logo on the box lid" },
+    { "type": "header", "content": "Step 1" },
+    { "type": "text", "id": "step1_title", "label": "Title", "default": "اختر ثلاثة عطور" },
+    { "type": "text", "id": "left_many", "label": "Remaining text", "default": "بقي [n] عطور", "info": "[n] is replaced by the number" },
+    { "type": "text", "id": "left_one", "label": "One remaining text", "default": "بقي عطر واحد" },
+    { "type": "text", "id": "left_done", "label": "All chosen text", "default": "اكتمل البوكس" },
+    { "type": "text", "id": "perfume_property", "label": "Order note name for each perfume", "default": "العطر" },
+    { "type": "header", "content": "Step 2" },
+    { "type": "text", "id": "step2_title", "label": "Title", "default": "اكتب رسالتك" },
+    { "type": "text", "id": "step2_sub", "label": "Text", "default": "تظهر على البطاقة كما تكتبها" },
+    { "type": "text", "id": "to_label", "label": "To label", "default": "إلى" },
+    { "type": "text", "id": "to_placeholder", "label": "To placeholder", "default": "اسم من تحب" },
+    { "type": "text", "id": "from_label", "label": "From label", "default": "من" },
+    { "type": "text", "id": "from_placeholder", "label": "From placeholder", "default": "اسمك" },
+    { "type": "text", "id": "msg_label", "label": "Message label", "default": "الرسالة" },
+    { "type": "text", "id": "msg_placeholder", "label": "Message placeholder", "default": "اكتب رسالتك هنا" },
+    { "type": "textarea", "id": "quick_messages", "label": "Quick messages", "info": "One per line", "default": "كل عام وأنت بخير\nمبارك لك\nشكرًا لأنك هنا" },
+    { "type": "text", "id": "card_placeholder", "label": "Card preview text", "default": "رسالتك هنا" },
+    { "type": "header", "content": "Buy" },
+    { "type": "text", "id": "total_label", "label": "Total label", "default": "بوكس من 3 عطور" },
+    { "type": "text", "id": "tax_note", "label": "Tax note", "default": "شامل الضريبة" },
+    { "type": "text", "id": "waiting_label", "label": "Button before choosing", "default": "اختر عطورك أولًا" },
+    { "type": "text", "id": "add_label", "label": "Button when ready", "default": "أضف البوكس للسلة" },
+    { "type": "text", "id": "note", "label": "Note under button", "default": "التوصيل مجاني، ولا نضع الفاتورة داخل البوكس." },
+    { "type": "color", "id": "main_color", "label": "Main color", "default": "#6E1420" },
+    { "type": "color", "id": "accent_color", "label": "Accent color", "default": "#E3BD86" }
+  ],
+  "presets": [{ "name": "Qamra gift builder" }]
+}
+{% endschema %}

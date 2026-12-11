@@ -1,5 +1,10 @@
 {%- liquid
   assign img = section.settings.image
+  assign img_cls = 'q-hero__img'
+  if request.locale.direction == 'ltr' and section.settings.image_ltr != blank
+    assign img = section.settings.image_ltr
+    assign img_cls = 'q-hero__img q-hero__img--ltr'
+  endif
 -%}
 <section
   class="q-hero"
@@ -10,7 +15,7 @@
       img
       | image_url: width: 2400
       | image_tag:
-        class: 'q-hero__img',
+        class: img_cls,
         loading: 'eager',
         fetchpriority: 'high',
         sizes: '100vw',
@@ -196,6 +201,7 @@
   @media (max-width: 900px) {
     .q-hero { min-height: 0; }
     .q-hero__img { object-position: 12% center !important; }
+    [dir='ltr'] .q-hero__img--ltr { object-position: 88% center !important; }
     .q-hero__shade, [dir='ltr'] .q-hero__shade { background: rgb(30 5 9 / 0.78); }
     .q-hero__inner { padding: 64px 20px; }
     .q-hero__title { font-size: 34px; }
@@ -211,6 +217,7 @@
   "class": "q-hero-section",
   "settings": [
     { "type": "image_picker", "id": "image", "label": "Background image" },
+    { "type": "image_picker", "id": "image_ltr", "label": "Background image (English)", "info": "Optional. A mirrored composition for left-to-right languages." },
     { "type": "range", "id": "min_height", "label": "Height (desktop)", "min": 480, "max": 900, "step": 20, "unit": "px", "default": 660 },
     { "type": "color", "id": "background_color", "label": "Background color", "default": "#1E0509" },
     { "type": "color", "id": "accent_color", "label": "Accent color", "default": "#E3BD86" },

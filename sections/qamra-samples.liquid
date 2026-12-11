@@ -17,7 +17,7 @@
       </div>
     </div>
     <a class="q-samp__arches" href="{{ p.url }}" aria-label="{{ p.title }}">
-      {%- for m in p.media limit: 6 -%}
+      {%- for m in p.media offset: 1 limit: 6 -%}
         {%- if m.media_type == 'image' -%}
           <span class="q-samp__arch">{{ m.preview_image | image_url: width: 300 | image_tag: loading: 'lazy', alt: '' }}</span>
         {%- endif -%}

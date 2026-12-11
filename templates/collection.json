@@ -7,6 +7,7 @@
  * made to this file may be overwritten.
  * ------------------------------------------------------------
  */
+
 {
   "sections": {
     "main": {
@@ -48,7 +49,6 @@
         "c4"
       ],
       "settings": {
-        "banner": "shopify://shop_images/collection-banner.jpg",
         "crumb_home": "الرئيسية",
         "all_heading": "ستة عطور لكل ليلة",
         "all_text": "من أول الشفق إلى اكتمال البدر. اختر الرائحة التي تشبه ليلتك.",
@@ -58,6 +58,7 @@
         "add_label": "أضف للسلة",
         "empty_text": "لا توجد عطور هنا حاليًا.",
         "hide_type": "عينات,بوكس",
+        "banner": "shopify://shop_images/collection-banner.jpg",
         "per_page": 24,
         "main_color": "#6E1420",
         "accent_color": "#E3BD86"
@@ -66,10 +67,10 @@
     "samples": {
       "type": "qamra-samples",
       "settings": {
-        "product": "samples-box",
         "heading": "محتار بينها؟ جرّبها كلها",
         "text": "ست عينات بحجم 5 مل في علبة واحدة. جرّب كل ليلة عطرًا، ثم اختر ما يبقى معك.",
         "button_label": "أضف علبة العينات",
+        "product": "samples-box",
         "background_color": "#EFDCCB",
         "main_color": "#6E1420"
       }

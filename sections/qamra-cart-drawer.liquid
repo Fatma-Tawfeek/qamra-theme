@@ -2,19 +2,20 @@
   assign s = section.settings
   assign threshold = s.threshold | times: 100
   assign total = cart.total_price
-  assign f = total | times: 1.0 | divided_by: threshold
+  assign pct = total | times: 100 | divided_by: threshold | at_most: 100
+  assign f = pct | divided_by: 100.0
   if f > 1
     assign f = 1
   endif
-  assign rx = f | times: 2 | minus: 1 | abs | times: 32
+  assign rx = pct | times: 2 | minus: 100 | abs | times: 0.32
   if rx < 0.01
     assign rx = 0.01
   endif
   assign sweep = 0
-  if f > 0.5
+  if pct > 50
     assign sweep = 1
   endif
-  assign glow = f | times: f | times: 30 | round
+  assign glow = pct | times: pct | times: 30 | divided_by: 10000
   assign remaining = threshold | minus: total
 -%}
 <div class="q-cart" id="q-cart" data-open="false" style="--q-cart-main: {{ s.main_color }}; --q-cart-accent: {{ s.accent_color }};">
@@ -43,7 +44,8 @@
           </span>
           <p class="q-cart__moon-text">
             {%- if remaining > 0 -%}
-              {{ s.progress_text | replace: '[amount]', remaining | money_without_trailing_zeros }}
+              {%- assign remaining_money = remaining | money_without_trailing_zeros -%}
+              {{ s.progress_text | replace: '[amount]', remaining_money }}
               <span>{{ s.progress_sub }}</span>
             {%- else -%}
               {{ s.done_text }}

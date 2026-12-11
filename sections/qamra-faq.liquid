@@ -1,4 +1,4 @@
-<section class="q-faq" style="--q-faq-bg: {{ section.settings.background_color }}; --q-faq-accent: {{ section.settings.accent_color }};">
+<section id="faq" class="q-faq" style="--q-faq-bg: {{ section.settings.background_color }}; --q-faq-accent: {{ section.settings.accent_color }};">
   {%- if section.settings.image != blank -%}
     {{ section.settings.image | image_url: width: 1400 | image_tag: class: 'q-faq__img', loading: 'lazy', sizes: '(min-width: 900px) 40vw, 100vw', widths: '600, 900, 1200, 1400', alt: section.settings.image.alt | default: '' }}
   {%- endif -%}

@@ -1,0 +1,162 @@
+{%- assign s = section.settings -%}
+<div class="q-ct" style="--q-ct-main: {{ s.main_color }}; --q-ct-accent: {{ s.accent_color }};">
+  <section class="q-ct__hero">
+    {%- if s.banner != blank -%}
+      {{ s.banner | image_url: width: 2400 | image_tag: class: 'q-ct__hero-img', loading: 'eager', sizes: '100vw', widths: '750, 1100, 1500, 1920, 2400', alt: '' }}
+    {%- endif -%}
+    <div class="q-ct__hero-shade" aria-hidden="true"></div>
+    <div class="q-ct__hero-inner">
+      <nav class="q-ct__crumbs" aria-label="breadcrumb">
+        <a href="{{ routes.root_url }}">{{ s.crumb_home }}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ page.title }}</span>
+      </nav>
+      <h1 class="q-ct__title">{{ page.title }}</h1>
+      {%- if s.intro != blank -%}<p class="q-ct__lead">{{ s.intro }}</p>{%- endif -%}
+    </div>
+  </section>
+
+  <section class="q-ct__body">
+    <div class="q-ct__form-wrap">
+      {%- form 'contact', id: 'q-contact-form', class: 'q-ct__form' -%}
+        {%- if form.posted_successfully? -%}
+          <div class="q-ct__note q-ct__note--ok" role="status" tabindex="-1" autofocus>
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>
+            <span>{{ s.success_text }}</span>
+          </div>
+        {%- elsif form.errors -%}
+          <div class="q-ct__note q-ct__note--err" role="alert" tabindex="-1" autofocus>
+            <span>{{ s.error_text }}</span>
+          </div>
+        {%- endif -%}
+        <div class="q-ct__row">
+          <label class="q-ct__field">
+            <span>{{ s.name_label }}</span>
+            <input type="text" name="contact[name]" autocomplete="name" value="{{ form.name }}" required>
+          </label>
+          <label class="q-ct__field">
+            <span>{{ s.email_label }}</span>
+            <input type="email" name="contact[email]" autocomplete="email" value="{{ form.email }}" required {% if form.errors contains 'email' %}aria-invalid="true"{% endif %}>
+          </label>
+        </div>
+        <label class="q-ct__field">
+          <span>{{ s.phone_label }}</span>
+          <input type="tel" name="contact[phone]" autocomplete="tel" value="{{ form.phone }}" dir="ltr">
+        </label>
+        <label class="q-ct__field">
+          <span>{{ s.message_label }}</span>
+          <textarea name="contact[body]" rows="6" required>{{ form.body }}</textarea>
+        </label>
+        <button type="submit" class="q-ct__btn">{{ s.button_label }}</button>
+      {%- endform -%}
+    </div>
+
+    <aside class="q-ct__aside">
+      <span class="q-ct__moon" aria-hidden="true"></span>
+      <h2 class="q-ct__aside-title">{{ s.aside_heading }}</h2>
+      {%- if s.aside_text != blank -%}<p class="q-ct__aside-text">{{ s.aside_text }}</p>{%- endif -%}
+      <ul class="q-ct__list">
+        {%- if s.whatsapp_url != blank -%}
+          <li><a href="{{ s.whatsapp_url }}" target="_blank" rel="noopener">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8.5 19Z"/></svg>
+            <span><strong>{{ s.whatsapp_label }}</strong></span></a></li>
+        {%- endif -%}
+        {%- assign mail = s.email | default: shop.email -%}
+        {%- if mail != blank -%}
+          <li><a href="mailto:{{ mail }}">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v12H3Zm0 1 9 6 9-6"/></svg>
+            <span><strong>{{ s.email_title }}</strong><bdi>{{ mail }}</bdi></span></a></li>
+        {%- endif -%}
+        {%- if s.hours != blank -%}
+          <li><span class="q-ct__li">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span><strong>{{ s.hours_title }}</strong>{{ s.hours }}</span></span></li>
+        {%- endif -%}
+      </ul>
+      {%- if s.faq_label != blank -%}<a class="q-ct__faq" href="{{ s.faq_link | default: routes.root_url }}">{{ s.faq_label }}</a>{%- endif -%}
+    </aside>
+  </section>
+</div>
+
+<style>
+  .q-ct { background: #f7f0ea; }
+  .q-ct__hero { position: relative; isolation: isolate; min-height: 300px; display: flex; align-items: center; background: #1e0509; color: #fff9f4; overflow: hidden; }
+  .q-ct__hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left center; z-index: -2; }
+  .q-ct__hero-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to left, rgb(30 5 9 / .88) 0%, rgb(30 5 9 / .6) 45%, rgb(30 5 9 / .15) 80%); }
+  [dir='ltr'] .q-ct__hero-shade { background: linear-gradient(to right, rgb(30 5 9 / .88) 0%, rgb(30 5 9 / .6) 45%, rgb(30 5 9 / .15) 80%); }
+  .q-ct__hero-inner { width: 100%; max-width: 1280px; margin: 0 auto; padding: 56px 32px; box-sizing: border-box; }
+  .q-ct__crumbs { display: flex; gap: 8px; font-size: 14px; color: var(--q-ct-accent); }
+  .q-ct__crumbs a { color: inherit; text-decoration: none; }
+  .q-ct__crumbs a:hover { text-decoration: underline; }
+  .q-ct__title { margin: 14px 0 0; font-family: var(--font-heading--family); font-weight: 600; font-size: 52px; line-height: 1.3; color: #fff9f4; }
+  .q-ct__lead { margin: 10px 0 0; max-width: 520px; font-size: 18px; line-height: 1.8; color: #f1dfd0; }
+  .q-ct__body { max-width: 1180px; margin: 0 auto; padding: 72px 32px 96px; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+  .q-ct__form { display: flex; flex-direction: column; gap: 16px; }
+  .q-ct__row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .q-ct__field { display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600; color: #261815; }
+  .q-ct input, .q-ct textarea { width: 100%; box-sizing: border-box; min-height: 54px; padding: 12px 14px; border: 1px solid #b98f74; border-radius: 3px; background: #fff; font: 400 16px/1.6 var(--font-body--family); color: #261815; resize: vertical; }
+  [dir='rtl'] .q-ct input[type='tel'] { text-align: right; }
+  .q-ct input:focus-visible, .q-ct textarea:focus-visible { outline: 2px solid var(--q-ct-main); outline-offset: 1px; }
+  .q-ct input[aria-invalid='true'] { border-color: #b3261e; }
+  .q-ct__btn { align-self: flex-start; min-height: 56px; padding: 0 40px; border: 0; border-radius: 3px; background: var(--q-ct-main); color: #fff9f4; font: 600 17px var(--font-body--family); cursor: pointer; transition: background-color .2s; }
+  .q-ct__btn:hover { background: #3c0d15; }
+  .q-ct__btn:focus-visible { outline: 2px solid var(--q-ct-main); outline-offset: 3px; }
+  .q-ct__note { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-radius: 3px; font-size: 16px; font-weight: 600; }
+  .q-ct__note--ok { background: #efe3d3; color: var(--q-ct-main); }
+  .q-ct__note--err { background: #fbe7e5; color: #8c1d18; }
+  .q-ct__aside { position: relative; overflow: hidden; padding: 36px 32px; background: #2a080e; color: #f1dfd0; }
+  .q-ct__moon { position: absolute; top: -52px; inset-inline-end: -52px; width: 124px; height: 124px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #f3d9a8, #d9a86a 60%, #a66d38); box-shadow: 0 0 60px rgb(227 150 80 / .45); opacity: .9; }
+  .q-ct__aside-title { position: relative; margin: 0 0 8px; max-width: calc(100% - 70px); font-family: var(--font-heading--family); font-weight: 600; font-size: 26px; line-height: 1.4; color: var(--q-ct-accent); }
+  .q-ct__aside-text { position: relative; margin: 0 0 22px; max-width: calc(100% - 70px); font-size: 16px; line-height: 1.8; }
+  .q-ct__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid #5a2a28; }
+  .q-ct__list li { border-bottom: 1px solid #5a2a28; }
+  .q-ct__list a, .q-ct__li { display: flex; align-items: flex-start; gap: 14px; padding: 16px 0; color: inherit; text-decoration: none; font-size: 16px; line-height: 1.7; }
+  .q-ct__list svg { flex: none; margin-top: 3px; color: var(--q-ct-accent); }
+  .q-ct__list strong { display: block; color: #fff9f4; font-weight: 600; }
+  .q-ct__list a:hover strong { color: var(--q-ct-accent); }
+  .q-ct__list a:focus-visible { outline: 2px solid var(--q-ct-accent); outline-offset: 2px; }
+  .q-ct__faq { display: inline-block; margin-top: 22px; color: var(--q-ct-accent); font-weight: 600; font-size: 16px; }
+  @media (max-width: 989px) {
+    .q-ct__hero { min-height: 220px; }
+    .q-ct__hero-inner { padding: 40px 20px; }
+    .q-ct__title { font-size: 34px; }
+    .q-ct__lead { font-size: 16px; }
+    .q-ct__body { grid-template-columns: 1fr; gap: 40px; padding: 48px 20px 72px; }
+    .q-ct__row { grid-template-columns: 1fr; }
+    .q-ct__btn { align-self: stretch; }
+    .q-ct__aside { padding: 30px 22px; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Qamra contact",
+  "settings": [
+    { "type": "image_picker", "id": "banner", "label": "Banner image" },
+    { "type": "text", "id": "crumb_home", "label": "Breadcrumb: home", "default": "الرئيسية" },
+    { "type": "text", "id": "intro", "label": "Intro", "default": "سؤال عن عطر، أو طلب، أو هدية؟ اكتب لنا ونرد عليك خلال يوم عمل." },
+    { "type": "header", "content": "Form" },
+    { "type": "text", "id": "name_label", "label": "Name label", "default": "الاسم" },
+    { "type": "text", "id": "email_label", "label": "Email label", "default": "البريد الإلكتروني" },
+    { "type": "text", "id": "phone_label", "label": "Phone label", "default": "رقم الجوال (اختياري)" },
+    { "type": "text", "id": "message_label", "label": "Message label", "default": "رسالتك" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "أرسل الرسالة" },
+    { "type": "text", "id": "success_text", "label": "Success message", "default": "وصلتنا رسالتك، وسنرد عليك خلال يوم عمل." },
+    { "type": "text", "id": "error_text", "label": "Error message", "default": "تأكد من الاسم والبريد الإلكتروني والرسالة، ثم أرسلها مرة أخرى." },
+    { "type": "header", "content": "Side box" },
+    { "type": "text", "id": "aside_heading", "label": "Heading", "default": "طرق أخرى للتواصل" },
+    { "type": "text", "id": "aside_text", "label": "Text", "default": "نحب نسمع منك، سواء كنت تختار عطرك الأول أو تجهّز هدية." },
+    { "type": "text", "id": "whatsapp_label", "label": "WhatsApp label", "default": "راسلنا على واتساب" },
+    { "type": "url", "id": "whatsapp_url", "label": "WhatsApp link", "info": "Hidden if empty" },
+    { "type": "text", "id": "email_title", "label": "Email title", "default": "البريد الإلكتروني" },
+    { "type": "text", "id": "email", "label": "Email address", "info": "Uses the store email if empty" },
+    { "type": "text", "id": "hours_title", "label": "Hours title", "default": "مواعيد الرد" },
+    { "type": "text", "id": "hours", "label": "Hours", "default": "يوميًا من 10 صباحًا إلى 7 مساءً" },
+    { "type": "text", "id": "faq_label", "label": "FAQ link label", "default": "أو اقرأ الأسئلة الشائعة" },
+    { "type": "url", "id": "faq_link", "label": "FAQ link" },
+    { "type": "color", "id": "main_color", "label": "Main color", "default": "#6E1420" },
+    { "type": "color", "id": "accent_color", "label": "Accent color", "default": "#E3BD86" }
+  ],
+  "presets": [{ "name": "Qamra contact" }]
+}
+{% endschema %}

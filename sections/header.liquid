@@ -238,15 +238,43 @@
     assign form_style = localization_font | append: localization_font_size | append: color_shadow
   %}
   {% if show_language and show_country == false %}
-    <div class="dropdown-localization mobile:hidden">
-      {% render 'localization-form',
-        show_country: show_country,
-        show_language: show_language,
-        localization_style: 'dropdown',
-        form_style: form_style,
-        form_id: section.id
-      %}
+    {%- liquid
+      assign cur_root = request.locale.root_url
+      assign rest = request.path
+      if cur_root != '/'
+        assign rest = request.path | remove_first: cur_root
+      endif
+      if rest == blank
+        assign rest = '/'
+      endif
+    -%}
+    <div class="q-lang mobile:hidden">
+      {%- for lang in localization.available_languages -%}
+        {%- if lang.iso_code == request.locale.iso_code -%}{%- continue -%}{%- endif -%}
+        {%- liquid
+          if lang.root_url == '/'
+            assign href = rest
+          elsif rest == '/'
+            assign href = lang.root_url
+          else
+            assign href = lang.root_url | append: rest
+          endif
+          case lang.iso_code
+            when 'ar'
+              assign label = 'عربي'
+            else
+              assign label = lang.iso_code | upcase
+          endcase
+        -%}
+        <a class="q-lang__link" href="{{ href }}" lang="{{ lang.iso_code }}" hreflang="{{ lang.iso_code }}" aria-label="{{ lang.endonym_name | escape }}">{{ label }}</a>
+      {%- endfor -%}
     </div>
+    <style>
+      .q-lang { display: flex; align-items: center; }
+      .q-lang__link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: inherit; font-family: var(--font-body--family); font-size: 15px; font-weight: 500; text-decoration: none; letter-spacing: .02em; transition: color .2s; }
+      .q-lang__link:hover { color: #E3BD86; }
+      .q-lang__link:focus-visible { outline: 2px solid #E3BD86; outline-offset: 2px; }
+    </style>
   {% elsif show_country %}
     <dropdown-localization-component
       class="dropdown-localization mobile:hidden"
